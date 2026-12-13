@@ -147,6 +147,7 @@ client = FeatureFlagClient(
         "auto_rollback": False,
         "deployment_state": False,
         "event_recorder": False,
+        "alert_management": False,
     }
 )
 
