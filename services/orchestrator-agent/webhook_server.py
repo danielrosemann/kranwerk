@@ -996,6 +996,7 @@ async def build_webhook_app(bot_instance=None) -> web.Application:
     import policy_check
     import resource_hog_guard
     import self_healing
+    import service_discovery
 
     app.router.add_get("/api/v1/fleet/creatures", living_fleet.fleet_list)
     app.router.add_get(
@@ -1117,6 +1118,37 @@ async def build_webhook_app(bot_instance=None) -> web.Application:
         alert_management.alert_acknowledge,
     )
     app.router.add_get("/api/v1/alerts/noise", alert_management.alert_noise)
+    # Service discovery (#70): manifest/compose registry, snapshot
+    # diffs, dependency graph and impact. Declared endpoints only,
+    # never probed. Gated by SERVICE_DISCOVERY_ENABLED /
+    # service_discovery flag.
+    app.router.add_get(
+        "/api/v1/service-discovery/status", service_discovery.discovery_status
+    )
+    app.router.add_post(
+        "/api/v1/service-discovery/discover", service_discovery.discovery_discover
+    )
+    app.router.add_get(
+        "/api/v1/service-discovery/services", service_discovery.discovery_services
+    )
+    app.router.add_get(
+        "/api/v1/service-discovery/services/{name}",
+        service_discovery.discovery_service,
+    )
+    app.router.add_get(
+        "/api/v1/service-discovery/resolve/{name}",
+        service_discovery.discovery_resolve,
+    )
+    app.router.add_get(
+        "/api/v1/service-discovery/graph", service_discovery.discovery_graph
+    )
+    app.router.add_get(
+        "/api/v1/service-discovery/impact/{name}",
+        service_discovery.discovery_impact,
+    )
+    app.router.add_get(
+        "/api/v1/service-discovery/history", service_discovery.discovery_history
+    )
     app.router.add_post("/api/v1/incidents", incidents.incident_create)
     app.router.add_get("/api/v1/incidents", incidents.incident_list)
     app.router.add_get("/api/v1/incidents/{incident_id}", incidents.incident_detail)
