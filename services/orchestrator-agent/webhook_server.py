@@ -987,6 +987,7 @@ async def build_webhook_app(bot_instance=None) -> web.Application:
     # Gated by LIVING_FLEET_ENABLED; handlers return 404 while disabled.
     import auto_rollback
     import cron_jobs
+    import deployment_state
     import event_webhooks
     import incidents
     import living_fleet
@@ -1063,6 +1064,19 @@ async def build_webhook_app(bot_instance=None) -> web.Application:
     )
     app.router.add_post(
         "/api/v1/auto-rollback/evaluate", auto_rollback.auto_rollback_evaluate
+    )
+    # Deployment state machine (#56): one reconciled state from API,
+    # container and health signals; illegal transitions rejected.
+    # Gated by DEPLOYMENT_STATE_ENABLED / deployment_state flag.
+    app.router.add_get(
+        "/api/v1/deployment-state/status", deployment_state.deployment_state_status
+    )
+    app.router.add_post(
+        "/api/v1/deployment-state/transition",
+        deployment_state.deployment_state_transition,
+    )
+    app.router.add_post(
+        "/api/v1/deployment-state/resolve", deployment_state.deployment_state_resolve
     )
     app.router.add_post("/api/v1/incidents", incidents.incident_create)
     app.router.add_get("/api/v1/incidents", incidents.incident_list)

@@ -1016,6 +1016,63 @@ paths:
           description: Auto-rollback disabled
         "422":
           description: Rollback recommended or escalated to a human
+  /api/v1/deployment-state/status:
+    get:
+      tags: [DeploymentState]
+      summary: States, legal transitions and per-deployment history
+      responses:
+        "200":
+          description: State machine status
+        "404":
+          description: Deployment state disabled
+  /api/v1/deployment-state/transition:
+    post:
+      tags: [DeploymentState]
+      summary: Apply a validated state transition
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                deployment_id: { type: string }
+                to: { type: string }
+                reason: { type: string, nullable: true }
+      responses:
+        "200":
+          description: Transition applied
+        "400":
+          description: Invalid payload or JSON body
+        "404":
+          description: Deployment state disabled
+        "409":
+          description: Illegal transition rejected
+  /api/v1/deployment-state/resolve:
+    post:
+      tags: [DeploymentState]
+      summary: Resolve API/container/health signals into one state
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                deployment_id: { type: string }
+                api: { type: string }
+                container: { type: string }
+                health: { type: string }
+                sustained_failure: { type: boolean }
+      responses:
+        "200":
+          description: Signals resolved and applied
+        "400":
+          description: Invalid payload or JSON body
+        "404":
+          description: Deployment state disabled
+        "409":
+          description: Resolved state not reachable from current state
 components:
   securitySchemes:
     BearerAuth:
