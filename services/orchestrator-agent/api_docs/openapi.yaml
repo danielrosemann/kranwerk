@@ -1154,6 +1154,165 @@ paths:
           description: Invalid payload or JSON body
         "404":
           description: Event recorder disabled
+  /api/v1/alerts/status:
+    get:
+      tags: [AlertManagement]
+      summary: Rule and alert counts
+      responses:
+        "200":
+          description: Alert management status
+        "404":
+          description: Alert management disabled
+  /api/v1/alerts/rules:
+    get:
+      tags: [AlertManagement]
+      summary: List validated, versioned alert rules
+      responses:
+        "200":
+          description: Alert rules
+        "404":
+          description: Alert management disabled
+    post:
+      tags: [AlertManagement]
+      summary: Create an alert rule (unknown fields rejected)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name: { type: string }
+                metric: { type: string }
+                operator: { type: string, enum: [">", ">=", "<", "<=", "==", "!="] }
+                threshold: { type: number }
+                severity: { type: string, enum: [info, warning, critical] }
+                service: { type: string }
+                enabled: { type: boolean }
+                consecutive_samples: { type: integer }
+                cooldown_s: { type: number }
+      responses:
+        "201":
+          description: Rule created
+        "400":
+          description: Invalid rule
+        "404":
+          description: Alert management disabled
+  /api/v1/alerts/rules/{rule_id}:
+    patch:
+      tags: [AlertManagement]
+      summary: Update a rule (bumps version, records diff)
+      parameters:
+        - name: rule_id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Rule updated or unchanged
+        "400":
+          description: Invalid rule
+        "404":
+          description: Alert management disabled or no such rule
+    delete:
+      tags: [AlertManagement]
+      summary: Delete a rule
+      parameters:
+        - name: rule_id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Rule deleted
+        "404":
+          description: Alert management disabled or no such rule
+  /api/v1/alerts/test:
+    post:
+      tags: [AlertManagement]
+      summary: Dry-run a stored or unsaved rule against samples
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                rule_id: { type: string }
+                rule: { type: object }
+                samples: { type: array, items: { type: object } }
+                value: { type: number }
+      responses:
+        "200":
+          description: Would-fire verdict, nothing recorded
+        "400":
+          description: Invalid payload
+        "404":
+          description: Alert management disabled or no such rule
+  /api/v1/alerts/evaluate:
+    post:
+      tags: [AlertManagement]
+      summary: Evaluate one metric sample (duplicates grouped)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                service: { type: string }
+                metric: { type: string }
+                value: { type: number }
+                at: { type: number }
+      responses:
+        "200":
+          description: Per-rule firing/pending/resolved/cooldown results
+        "400":
+          description: Invalid sample
+        "404":
+          description: Alert management disabled
+  /api/v1/alerts:
+    get:
+      tags: [AlertManagement]
+      summary: List alerts, optionally by state
+      parameters:
+        - name: state
+          in: query
+          schema: { type: string, enum: [firing, resolved] }
+      responses:
+        "200":
+          description: Alerts
+        "404":
+          description: Alert management disabled
+  /api/v1/alerts/{alert_id}/acknowledge:
+    post:
+      tags: [AlertManagement]
+      summary: Acknowledge an alert
+      parameters:
+        - name: alert_id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Alert acknowledged
+        "404":
+          description: Alert management disabled or no such alert
+  /api/v1/alerts/noise:
+    get:
+      tags: [AlertManagement]
+      summary: Per-rule noise report (fires, flaps, duplicate ratio)
+      parameters:
+        - name: window_s
+          in: query
+          schema: { type: number }
+      responses:
+        "200":
+          description: Noise report, noisiest first
+        "400":
+          description: Invalid window_s
+        "404":
+          description: Alert management disabled
 components:
   securitySchemes:
     BearerAuth:

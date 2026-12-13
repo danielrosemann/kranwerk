@@ -985,6 +985,7 @@ async def build_webhook_app(bot_instance=None) -> web.Application:
     app.router.add_post("/webhook/gitops", gitops_webhook)
     # Living Fleet (barecode): read-only creature views + rename-only mutation.
     # Gated by LIVING_FLEET_ENABLED; handlers return 404 while disabled.
+    import alert_management
     import auto_rollback
     import cron_jobs
     import deployment_state
@@ -1096,6 +1097,26 @@ async def build_webhook_app(bot_instance=None) -> web.Application:
         "/api/v1/event-recorder/postmortem",
         event_recorder.event_recorder_postmortem,
     )
+    # Alert management (#46): validated, versioned rules, dry-run
+    # tests, grouped evaluation, noise report. Never notifies itself.
+    # Gated by ALERT_MANAGEMENT_ENABLED / alert_management flag.
+    app.router.add_get("/api/v1/alerts/status", alert_management.alert_status)
+    app.router.add_get("/api/v1/alerts/rules", alert_management.alert_rule_list)
+    app.router.add_post("/api/v1/alerts/rules", alert_management.alert_rule_create)
+    app.router.add_patch(
+        "/api/v1/alerts/rules/{rule_id}", alert_management.alert_rule_update
+    )
+    app.router.add_delete(
+        "/api/v1/alerts/rules/{rule_id}", alert_management.alert_rule_delete
+    )
+    app.router.add_post("/api/v1/alerts/test", alert_management.alert_rule_test)
+    app.router.add_post("/api/v1/alerts/evaluate", alert_management.alert_evaluate)
+    app.router.add_get("/api/v1/alerts", alert_management.alert_list)
+    app.router.add_post(
+        "/api/v1/alerts/{alert_id}/acknowledge",
+        alert_management.alert_acknowledge,
+    )
+    app.router.add_get("/api/v1/alerts/noise", alert_management.alert_noise)
     app.router.add_post("/api/v1/incidents", incidents.incident_create)
     app.router.add_get("/api/v1/incidents", incidents.incident_list)
     app.router.add_get("/api/v1/incidents/{incident_id}", incidents.incident_detail)
