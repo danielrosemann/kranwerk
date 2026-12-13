@@ -145,6 +145,7 @@ client = FeatureFlagClient(
         "resource_hog_guard": False,
         "self_healing": False,
         "auto_rollback": False,
+        "deployment_state": False,
     }
 )
 
