@@ -1412,6 +1412,73 @@ paths:
           description: Snapshot history
         "404":
           description: Service discovery disabled
+  /api/v1/slo/status:
+    get:
+      tags: [SloBudget]
+      summary: Error-budget report for every registered service
+      responses:
+        "200":
+          description: SLO status
+        "404":
+          description: SLO budget disabled
+  /api/v1/slo/services:
+    post:
+      tags: [SloBudget]
+      summary: Register an SLO for a service
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                service: { type: string }
+                target_percent: { type: number }
+                window_seconds: { type: integer }
+      responses:
+        "201":
+          description: SLO registered
+        "400":
+          description: Invalid registration or JSON body
+        "404":
+          description: SLO budget disabled
+  /api/v1/slo/events:
+    post:
+      tags: [SloBudget]
+      summary: Record one outcome event, get the budget report
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                service: { type: string }
+                success: { type: boolean }
+                latency_ms: { type: number, nullable: true }
+      responses:
+        "200":
+          description: Verdict healthy or unknown
+        "400":
+          description: Invalid event or JSON body
+        "404":
+          description: SLO budget disabled
+        "422":
+          description: Budget at-risk or exhausted
+  /api/v1/slo/services/{service}:
+    get:
+      tags: [SloBudget]
+      summary: Error-budget report for one service
+      parameters:
+        - name: service
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Budget report
+        "404":
+          description: SLO budget disabled or unknown service
 components:
   securitySchemes:
     BearerAuth:
