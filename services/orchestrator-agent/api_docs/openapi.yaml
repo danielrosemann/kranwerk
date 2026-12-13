@@ -960,6 +960,62 @@ paths:
           description: Self-healing disabled
         "422":
           description: Escalated to a human (budget exhausted or protected)
+  /api/v1/auto-rollback/status:
+    get:
+      tags: [AutoRollback]
+      summary: Watched deployments, thresholds and audit history
+      responses:
+        "200":
+          description: Advisor status
+        "404":
+          description: Auto-rollback disabled
+  /api/v1/auto-rollback/deployments:
+    post:
+      tags: [AutoRollback]
+      summary: Register a fresh deployment for the rollback watch window
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                deployment_id: { type: string }
+                workload_id: { type: string }
+                version: { type: string }
+                previous_version: { type: string, nullable: true }
+                snapshot_id: { type: string, nullable: true }
+      responses:
+        "201":
+          description: Deployment registered and watching
+        "400":
+          description: Invalid registration or JSON body
+        "404":
+          description: Auto-rollback disabled
+  /api/v1/auto-rollback/evaluate:
+    post:
+      tags: [AutoRollback]
+      summary: Feed one health-check result for a watched deployment
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                deployment_id: { type: string }
+                status: { type: string, enum: [passed, failed, unknown] }
+                check_type: { type: string }
+                error: { type: string, nullable: true }
+      responses:
+        "200":
+          description: Verdict watching, degraded, stable or unknown
+        "400":
+          description: Invalid sample or JSON body
+        "404":
+          description: Auto-rollback disabled
+        "422":
+          description: Rollback recommended or escalated to a human
 components:
   securitySchemes:
     BearerAuth:

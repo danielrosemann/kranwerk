@@ -985,6 +985,7 @@ async def build_webhook_app(bot_instance=None) -> web.Application:
     app.router.add_post("/webhook/gitops", gitops_webhook)
     # Living Fleet (barecode): read-only creature views + rename-only mutation.
     # Gated by LIVING_FLEET_ENABLED; handlers return 404 while disabled.
+    import auto_rollback
     import cron_jobs
     import event_webhooks
     import incidents
@@ -1050,6 +1051,18 @@ async def build_webhook_app(bot_instance=None) -> web.Application:
     app.router.add_get("/api/v1/self-healing/status", self_healing.self_healing_status)
     app.router.add_post(
         "/api/v1/self-healing/evaluate", self_healing.self_healing_evaluate
+    )
+    # Auto-rollback advisor (#29): health-driven rollback recommendations
+    # for fresh deployments (never executed here).
+    # Gated by AUTO_ROLLBACK_ENABLED / auto_rollback flag.
+    app.router.add_get(
+        "/api/v1/auto-rollback/status", auto_rollback.auto_rollback_status
+    )
+    app.router.add_post(
+        "/api/v1/auto-rollback/deployments", auto_rollback.auto_rollback_register
+    )
+    app.router.add_post(
+        "/api/v1/auto-rollback/evaluate", auto_rollback.auto_rollback_evaluate
     )
     app.router.add_post("/api/v1/incidents", incidents.incident_create)
     app.router.add_get("/api/v1/incidents", incidents.incident_list)
