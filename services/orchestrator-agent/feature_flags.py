@@ -146,6 +146,7 @@ client = FeatureFlagClient(
         "self_healing": False,
         "auto_rollback": False,
         "deployment_state": False,
+        "event_recorder": False,
     }
 )
 
