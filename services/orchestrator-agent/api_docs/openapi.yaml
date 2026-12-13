@@ -1313,6 +1313,105 @@ paths:
           description: Invalid window_s
         "404":
           description: Alert management disabled
+  /api/v1/service-discovery/status:
+    get:
+      tags: [ServiceDiscovery]
+      summary: Service, source, missing-dependency and cycle counts
+      responses:
+        "200":
+          description: Service discovery status
+        "404":
+          description: Service discovery disabled
+  /api/v1/service-discovery/discover:
+    post:
+      tags: [ServiceDiscovery]
+      summary: Discover services from a manifest list or compose mapping
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                source: { type: string }
+                services:
+                  description: Manifest list or compose-shaped mapping
+      responses:
+        "200":
+          description: Snapshot diff (added, removed, changed) and graph
+        "400":
+          description: Invalid manifest or compose mapping
+        "404":
+          description: Service discovery disabled
+  /api/v1/service-discovery/services:
+    get:
+      tags: [ServiceDiscovery]
+      summary: List discovered services with endpoints and dependencies
+      responses:
+        "200":
+          description: Discovered services
+        "404":
+          description: Service discovery disabled
+  /api/v1/service-discovery/services/{name}:
+    get:
+      tags: [ServiceDiscovery]
+      summary: One discovered service
+      parameters:
+        - name: name
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Service detail
+        "404":
+          description: Service discovery disabled or no such service
+  /api/v1/service-discovery/resolve/{name}:
+    get:
+      tags: [ServiceDiscovery]
+      summary: Declared endpoints for a service (never probed)
+      parameters:
+        - name: name
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Declared endpoints
+        "404":
+          description: Service discovery disabled or no such service
+  /api/v1/service-discovery/graph:
+    get:
+      tags: [ServiceDiscovery]
+      summary: Dependency graph with missing deps, orphans, cycles, start order
+      responses:
+        "200":
+          description: Dependency graph
+        "404":
+          description: Service discovery disabled
+  /api/v1/service-discovery/impact/{name}:
+    get:
+      tags: [ServiceDiscovery]
+      summary: Direct and transitive dependents and dependencies
+      parameters:
+        - name: name
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Impact analysis
+        "404":
+          description: Service discovery disabled or no such service
+  /api/v1/service-discovery/history:
+    get:
+      tags: [ServiceDiscovery]
+      summary: Discovery snapshot diffs, oldest first
+      responses:
+        "200":
+          description: Snapshot history
+        "404":
+          description: Service discovery disabled
 components:
   securitySchemes:
     BearerAuth:
