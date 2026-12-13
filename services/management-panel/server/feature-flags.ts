@@ -201,6 +201,16 @@ export const FLAG_REGISTRY: FlagDefinition[] = [
     rules: {},
   },
   {
+    key: 'slo_budget',
+    description: 'SLO error-budget tracker: budget consumption, burn rate, freeze recommendation.',
+    value_type: 'boolean',
+    default_value: false,
+    fail_mode: 'closed',
+    status: 'active',
+    expires_at: null,
+    rules: {},
+  },
+  {
     key: 'living_fleet',
     description: 'Living-fleet creature UX and orchestrator mood engine.',
     value_type: 'boolean',

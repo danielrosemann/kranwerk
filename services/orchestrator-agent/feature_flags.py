@@ -149,6 +149,7 @@ client = FeatureFlagClient(
         "event_recorder": False,
         "alert_management": False,
         "service_discovery": False,
+        "slo_budget": False,
     }
 )
 

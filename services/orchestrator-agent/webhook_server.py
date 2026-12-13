@@ -997,6 +997,7 @@ async def build_webhook_app(bot_instance=None) -> web.Application:
     import resource_hog_guard
     import self_healing
     import service_discovery
+    import slo_budget
 
     app.router.add_get("/api/v1/fleet/creatures", living_fleet.fleet_list)
     app.router.add_get(
@@ -1149,6 +1150,13 @@ async def build_webhook_app(bot_instance=None) -> web.Application:
     app.router.add_get(
         "/api/v1/service-discovery/history", service_discovery.discovery_history
     )
+    # SLO / error-budget tracker (#22/#99): documented budget consumption,
+    # burn rate, freeze recommendation (never enforced).
+    # Gated by SLO_BUDGET_ENABLED / slo_budget flag.
+    app.router.add_get("/api/v1/slo/status", slo_budget.slo_status)
+    app.router.add_post("/api/v1/slo/services", slo_budget.slo_register)
+    app.router.add_post("/api/v1/slo/events", slo_budget.slo_record)
+    app.router.add_get("/api/v1/slo/services/{service}", slo_budget.slo_report)
     app.router.add_post("/api/v1/incidents", incidents.incident_create)
     app.router.add_get("/api/v1/incidents", incidents.incident_list)
     app.router.add_get("/api/v1/incidents/{incident_id}", incidents.incident_detail)
