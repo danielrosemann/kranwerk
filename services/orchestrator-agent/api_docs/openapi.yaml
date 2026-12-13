@@ -1073,6 +1073,87 @@ paths:
           description: Deployment state disabled
         "409":
           description: Resolved state not reachable from current state
+  /api/v1/event-recorder/status:
+    get:
+      tags: [EventRecorder]
+      summary: Recorded event count, kinds and services
+      responses:
+        "200":
+          description: Recorder status
+        "404":
+          description: Event recorder disabled
+  /api/v1/event-recorder/events:
+    post:
+      tags: [EventRecorder]
+      summary: Record a deployment/config/metric/health event
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                service: { type: string }
+                kind: { type: string, enum: [deployment, config_change, metric, health, alert, incident, note] }
+                summary: { type: string }
+                at: { type: string, description: Epoch seconds or ISO-8601 }
+                metadata: { type: object }
+                dedupe_key: { type: string }
+      responses:
+        "201":
+          description: Event recorded
+        "200":
+          description: Duplicate dedupe_key, not stored twice
+        "400":
+          description: Invalid payload or JSON body
+        "404":
+          description: Event recorder disabled
+  /api/v1/event-recorder/timeline:
+    get:
+      tags: [EventRecorder]
+      summary: Deterministically ordered event timeline
+      parameters:
+        - name: service
+          in: query
+          schema: { type: string }
+        - name: kind
+          in: query
+          schema: { type: string }
+        - name: since
+          in: query
+          schema: { type: string }
+        - name: until
+          in: query
+          schema: { type: string }
+      responses:
+        "200":
+          description: Timeline events
+        "400":
+          description: Invalid since/until
+        "404":
+          description: Event recorder disabled
+  /api/v1/event-recorder/postmortem:
+    post:
+      tags: [EventRecorder]
+      summary: Correlate events around an incident moment
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                service: { type: string }
+                at: { type: string, description: Epoch seconds or ISO-8601 }
+                window_s: { type: number }
+                after_s: { type: number }
+      responses:
+        "200":
+          description: Timeline, state before, candidate changes
+        "400":
+          description: Invalid payload or JSON body
+        "404":
+          description: Event recorder disabled
 components:
   securitySchemes:
     BearerAuth:

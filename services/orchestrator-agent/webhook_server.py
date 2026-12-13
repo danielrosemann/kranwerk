@@ -988,6 +988,7 @@ async def build_webhook_app(bot_instance=None) -> web.Application:
     import auto_rollback
     import cron_jobs
     import deployment_state
+    import event_recorder
     import event_webhooks
     import incidents
     import living_fleet
@@ -1077,6 +1078,23 @@ async def build_webhook_app(bot_instance=None) -> web.Application:
     )
     app.router.add_post(
         "/api/v1/deployment-state/resolve", deployment_state.deployment_state_resolve
+    )
+    # Postmortem event recorder (#12): append-only deployment/config/
+    # metric events, correlated around an incident moment.
+    # Gated by EVENT_RECORDER_ENABLED / event_recorder flag.
+    app.router.add_get(
+        "/api/v1/event-recorder/status", event_recorder.event_recorder_status
+    )
+    app.router.add_post(
+        "/api/v1/event-recorder/events", event_recorder.event_recorder_record
+    )
+    app.router.add_get(
+        "/api/v1/event-recorder/timeline",
+        event_recorder.event_recorder_timeline,
+    )
+    app.router.add_post(
+        "/api/v1/event-recorder/postmortem",
+        event_recorder.event_recorder_postmortem,
     )
     app.router.add_post("/api/v1/incidents", incidents.incident_create)
     app.router.add_get("/api/v1/incidents", incidents.incident_list)
