@@ -1001,6 +1001,7 @@ async def build_webhook_app(bot_instance=None) -> web.Application:
     import self_healing
     import service_discovery
     import slo_budget
+    import worker_pool
 
     app.router.add_get("/api/v1/fleet/creatures", living_fleet.fleet_list)
     app.router.add_get(
@@ -1186,6 +1187,19 @@ async def build_webhook_app(bot_instance=None) -> web.Application:
     )
     app.router.add_get(
         "/api/v1/force-push-guardian/history", force_push_guardian.guardian_history
+    )
+    # Worker pool (#83): bounded job queue with per-kind concurrency
+    # limits, leases and per-job logs; never executes jobs itself.
+    # Gated by WORKER_POOL_ENABLED / worker_pool flag.
+    app.router.add_get("/api/v1/worker-pool/status", worker_pool.pool_status)
+    app.router.add_post("/api/v1/worker-pool/jobs", worker_pool.pool_enqueue)
+    app.router.add_get("/api/v1/worker-pool/jobs", worker_pool.pool_jobs)
+    app.router.add_post("/api/v1/worker-pool/claim", worker_pool.pool_claim)
+    app.router.add_post(
+        "/api/v1/worker-pool/jobs/{job_id}/report", worker_pool.pool_report
+    )
+    app.router.add_post(
+        "/api/v1/worker-pool/jobs/{job_id}/cancel", worker_pool.pool_cancel
     )
     app.router.add_post("/api/v1/incidents", incidents.incident_create)
     app.router.add_get("/api/v1/incidents", incidents.incident_list)
