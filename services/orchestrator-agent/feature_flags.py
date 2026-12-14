@@ -150,6 +150,7 @@ client = FeatureFlagClient(
         "alert_management": False,
         "service_discovery": False,
         "slo_budget": False,
+        "load_test_results": False,
     }
 )
 
