@@ -992,6 +992,7 @@ async def build_webhook_app(bot_instance=None) -> web.Application:
     import event_recorder
     import event_webhooks
     import incidents
+    import load_test_results
     import living_fleet
     import policy_check
     import resource_hog_guard
@@ -1157,6 +1158,12 @@ async def build_webhook_app(bot_instance=None) -> web.Application:
     app.router.add_post("/api/v1/slo/services", slo_budget.slo_register)
     app.router.add_post("/api/v1/slo/events", slo_budget.slo_record)
     app.router.add_get("/api/v1/slo/services/{service}", slo_budget.slo_report)
+    # Load-test results (#37): k6 run registry, baseline deviation
+    # checks; never executes load itself.
+    # Gated by LOAD_TEST_RESULTS_ENABLED / load_test_results flag.
+    app.router.add_get("/api/v1/load-tests/status", load_test_results.load_test_status)
+    app.router.add_post("/api/v1/load-tests/runs", load_test_results.load_test_record)
+    app.router.add_get("/api/v1/load-tests/history", load_test_results.load_test_history)
     app.router.add_post("/api/v1/incidents", incidents.incident_create)
     app.router.add_get("/api/v1/incidents", incidents.incident_list)
     app.router.add_get("/api/v1/incidents/{incident_id}", incidents.incident_detail)

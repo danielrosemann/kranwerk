@@ -211,6 +211,16 @@ export const FLAG_REGISTRY: FlagDefinition[] = [
     rules: {},
   },
   {
+    key: 'load_test_results',
+    description: 'Load-test result registry: k6 runs, resource peaks, baseline deviation checks.',
+    value_type: 'boolean',
+    default_value: false,
+    fail_mode: 'closed',
+    status: 'active',
+    expires_at: null,
+    rules: {},
+  },
+  {
     key: 'living_fleet',
     description: 'Living-fleet creature UX and orchestrator mood engine.',
     value_type: 'boolean',

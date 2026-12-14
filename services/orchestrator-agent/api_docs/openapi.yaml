@@ -1479,6 +1479,64 @@ paths:
           description: Budget report
         "404":
           description: SLO budget disabled or unknown service
+  /api/v1/load-tests/status:
+    get:
+      tags: [LoadTests]
+      summary: Recorded load-test series with baselines
+      responses:
+        "200":
+          description: Load-test status
+        "404":
+          description: Load-test results disabled
+  /api/v1/load-tests/runs:
+    post:
+      tags: [LoadTests]
+      summary: Record a finished k6 run, get the baseline verdict
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                scenario: { type: string }
+                target: { type: string }
+                vus: { type: number }
+                duration_seconds: { type: number }
+                requests_per_second: { type: number }
+                p95_ms: { type: number }
+                p99_ms: { type: number, nullable: true }
+                error_rate_percent: { type: number }
+                cpu_peak_percent: { type: number, nullable: true }
+                memory_peak_percent: { type: number, nullable: true }
+                git_sha: { type: string, nullable: true }
+      responses:
+        "201":
+          description: Run recorded, verdict ok or unknown
+        "400":
+          description: Invalid run or JSON body
+        "404":
+          description: Load-test results disabled
+        "422":
+          description: Deviation or regression vs baseline
+  /api/v1/load-tests/history:
+    get:
+      tags: [LoadTests]
+      summary: Run history and baseline for one scenario/target
+      parameters:
+        - name: scenario
+          in: query
+          required: true
+          schema: { type: string }
+        - name: target
+          in: query
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Run history
+        "404":
+          description: Load-test results disabled or unknown series
 components:
   securitySchemes:
     BearerAuth:
