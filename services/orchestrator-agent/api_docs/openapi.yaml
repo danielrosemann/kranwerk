@@ -1537,6 +1537,64 @@ paths:
           description: Run history
         "404":
           description: Load-test results disabled or unknown series
+  /api/v1/flaky-tests/status:
+    get:
+      tags: [FlakyTests]
+      summary: Suites with test and flaky counts
+      responses:
+        "200":
+          description: Flaky-test status
+        "404":
+          description: Flaky tests disabled
+  /api/v1/flaky-tests/runs:
+    post:
+      tags: [FlakyTests]
+      summary: Record a finished test run, get classifications and rerun plan
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                suite: { type: string }
+                git_sha: { type: string }
+                versions:
+                  type: object
+                  additionalProperties: { type: string }
+                cases:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      name: { type: string }
+                      outcome: { type: string, enum: [pass, fail, error, skip] }
+                      duration_ms: { type: number, nullable: true }
+                      fixture_seed: { type: string, nullable: true }
+                      log_ref: { type: string, nullable: true }
+      responses:
+        "201":
+          description: Run recorded, no unproven failures
+        "400":
+          description: Invalid run or JSON body
+        "404":
+          description: Flaky tests disabled
+        "422":
+          description: Failures that are not proven flaky
+  /api/v1/flaky-tests/report:
+    get:
+      tags: [FlakyTests]
+      summary: Per-test classification for one suite
+      parameters:
+        - name: suite
+          in: query
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Suite report
+        "404":
+          description: Flaky tests disabled or unknown suite
 components:
   securitySchemes:
     BearerAuth:
