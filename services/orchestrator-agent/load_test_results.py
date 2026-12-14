@@ -49,8 +49,13 @@ _NUMERIC = {
     "cpu_peak_percent": (0, 10000),
     "memory_peak_percent": (0, 100),
 }
-_REQUIRED = ("vus", "duration_seconds", "requests_per_second", "p95_ms",
-             "error_rate_percent")
+_REQUIRED = (
+    "vus",
+    "duration_seconds",
+    "requests_per_second",
+    "p95_ms",
+    "error_rate_percent",
+)
 
 
 def _flags_enabled() -> bool:
@@ -99,8 +104,11 @@ class LoadTestRegistry:
         target = str(payload.get("target") or "").strip()
         if not scenario or not target:
             return {"verdict": "invalid", "reason": "Needs scenario and target."}
-        run: Dict[str, Any] = {"scenario": scenario, "target": target,
-                               "at": time.time() if now is None else now}
+        run: Dict[str, Any] = {
+            "scenario": scenario,
+            "target": target,
+            "at": time.time() if now is None else now,
+        }
         for field, (low, high) in _NUMERIC.items():
             value = payload.get(field)
             if value is None:
@@ -109,10 +117,13 @@ class LoadTestRegistry:
                 continue
             if isinstance(value, bool) or not isinstance(value, (int, float)):
                 return {"verdict": "invalid", "reason": f"{field} must be a number."}
-            if not (low <= value <= high) or (field in _REQUIRED and value == 0
-                                              and field != "error_rate_percent"):
-                return {"verdict": "invalid",
-                        "reason": f"{field} out of range ({low}..{high})."}
+            if not (low <= value <= high) or (
+                field in _REQUIRED and value == 0 and field != "error_rate_percent"
+            ):
+                return {
+                    "verdict": "invalid",
+                    "reason": f"{field} out of range ({low}..{high}).",
+                }
             run[field] = float(value)
         sha = payload.get("git_sha")
         if isinstance(sha, str) and sha:
@@ -128,17 +139,23 @@ class LoadTestRegistry:
 
         if baseline is None:
             verdict = "unknown"
-            reason = ("No baseline for this scenario/target yet; run recorded, "
-                      "not judged.")
+            reason = (
+                "No baseline for this scenario/target yet; run recorded, " "not judged."
+            )
         elif any(f["severity"] == "regression" for f in findings):
             verdict, reason = "regression", "Run regressed vs baseline median."
         elif findings:
             verdict, reason = "deviation", "Run deviates from baseline median."
         else:
             verdict, reason = "ok", "Run within baseline tolerances."
-        return {"verdict": verdict, "reason": reason, "run": run,
-                "baseline": baseline, "findings": findings,
-                "runs_recorded": len(history)}
+        return {
+            "verdict": verdict,
+            "reason": reason,
+            "run": run,
+            "baseline": baseline,
+            "findings": findings,
+            "runs_recorded": len(history),
+        }
 
     @staticmethod
     def _baseline(history: List[Dict[str, Any]]) -> Optional[Dict[str, Any]]:
@@ -153,59 +170,87 @@ class LoadTestRegistry:
         return baseline
 
     @staticmethod
-    def _compare(run: Dict[str, Any],
-                 baseline: Dict[str, Any]) -> List[Dict[str, Any]]:
+    def _compare(run: Dict[str, Any], baseline: Dict[str, Any]) -> List[Dict[str, Any]]:
         findings = []
 
         def add(metric: str, severity: str, detail: str) -> None:
-            findings.append({"metric": metric, "severity": severity,
-                             "detail": detail})
+            findings.append({"metric": metric, "severity": severity, "detail": detail})
 
         base_p95 = baseline.get("p95_ms")
         if base_p95:
             ratio = run["p95_ms"] / base_p95
             if ratio > 1.5:
-                add("p95_ms", "regression",
+                add(
+                    "p95_ms",
+                    "regression",
                     f"p95 {run['p95_ms']:.0f}ms vs baseline {base_p95:.0f}ms "
-                    f"(+{(ratio - 1):.0%}).")
+                    f"(+{(ratio - 1):.0%}).",
+                )
             elif ratio > 1.2:
-                add("p95_ms", "deviation",
+                add(
+                    "p95_ms",
+                    "deviation",
                     f"p95 {run['p95_ms']:.0f}ms vs baseline {base_p95:.0f}ms "
-                    f"(+{(ratio - 1):.0%}).")
+                    f"(+{(ratio - 1):.0%}).",
+                )
         if run["error_rate_percent"] > 1.0:
-            add("error_rate_percent", "regression",
-                f"Error rate {run['error_rate_percent']:.2f}% exceeds 1%.")
+            add(
+                "error_rate_percent",
+                "regression",
+                f"Error rate {run['error_rate_percent']:.2f}% exceeds 1%.",
+            )
         elif run["error_rate_percent"] - baseline.get("error_rate_percent", 0) > 0.5:
-            add("error_rate_percent", "deviation",
+            add(
+                "error_rate_percent",
+                "deviation",
                 f"Error rate {run['error_rate_percent']:.2f}% vs baseline "
-                f"{baseline['error_rate_percent']:.2f}%.")
+                f"{baseline['error_rate_percent']:.2f}%.",
+            )
         base_rps, base_vus = baseline.get("requests_per_second"), baseline.get("vus")
         if base_rps and base_vus and abs(run["vus"] - base_vus) <= 0.1 * base_vus:
             if run["requests_per_second"] < 0.8 * base_rps:
-                add("requests_per_second", "deviation",
+                add(
+                    "requests_per_second",
+                    "deviation",
                     f"Throughput {run['requests_per_second']:.0f} rps vs baseline "
-                    f"{base_rps:.0f} rps at comparable VUs.")
+                    f"{base_rps:.0f} rps at comparable VUs.",
+                )
         for field in ("cpu_peak_percent", "memory_peak_percent"):
             if field in run and field in baseline:
                 if run[field] - baseline[field] > 25:
-                    add(field, "deviation",
+                    add(
+                        field,
+                        "deviation",
                         f"{field} {run[field]:.0f}% vs baseline "
-                        f"{baseline[field]:.0f}%.")
+                        f"{baseline[field]:.0f}%.",
+                    )
         return findings
 
     def history(self, scenario: str, target: str) -> Dict[str, Any]:
         runs = self._runs.get(self._key(scenario, target))
         if runs is None:
-            return {"verdict": "invalid",
-                    "reason": f"No runs for {scenario!r} on {target!r}."}
-        return {"scenario": scenario, "target": target, "runs": runs,
-                "baseline": self._baseline(runs)}
+            return {
+                "verdict": "invalid",
+                "reason": f"No runs for {scenario!r} on {target!r}.",
+            }
+        return {
+            "scenario": scenario,
+            "target": target,
+            "runs": runs,
+            "baseline": self._baseline(runs),
+        }
 
     def status(self) -> Dict[str, Any]:
-        return {"series": {key: {"runs": len(runs),
-                                 "last": runs[-1] if runs else None,
-                                 "baseline": self._baseline(runs)}
-                           for key, runs in sorted(self._runs.items())}}
+        return {
+            "series": {
+                key: {
+                    "runs": len(runs),
+                    "last": runs[-1] if runs else None,
+                    "baseline": self._baseline(runs),
+                }
+                for key, runs in sorted(self._runs.items())
+            }
+        }
 
 
 registry = LoadTestRegistry()
@@ -253,7 +298,9 @@ async def load_test_history(request) -> Any:  # type: ignore[no-untyped-def]
 
     if not _flags_enabled():
         return web.json_response({"error": "load-test-results disabled"}, status=404)
-    result = registry.history(request.query.get("scenario", ""),
-                              request.query.get("target", ""))
+    result = registry.history(
+        request.query.get("scenario", ""), request.query.get("target", "")
+    )
     return web.json_response(
-        result, status=404 if result["verdict"] == "invalid" else 200)
+        result, status=404 if result["verdict"] == "invalid" else 200
+    )

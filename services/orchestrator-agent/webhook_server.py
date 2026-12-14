@@ -992,8 +992,8 @@ async def build_webhook_app(bot_instance=None) -> web.Application:
     import event_recorder
     import event_webhooks
     import incidents
-    import load_test_results
     import living_fleet
+    import load_test_results
     import policy_check
     import resource_hog_guard
     import self_healing
@@ -1163,7 +1163,9 @@ async def build_webhook_app(bot_instance=None) -> web.Application:
     # Gated by LOAD_TEST_RESULTS_ENABLED / load_test_results flag.
     app.router.add_get("/api/v1/load-tests/status", load_test_results.load_test_status)
     app.router.add_post("/api/v1/load-tests/runs", load_test_results.load_test_record)
-    app.router.add_get("/api/v1/load-tests/history", load_test_results.load_test_history)
+    app.router.add_get(
+        "/api/v1/load-tests/history", load_test_results.load_test_history
+    )
     app.router.add_post("/api/v1/incidents", incidents.incident_create)
     app.router.add_get("/api/v1/incidents", incidents.incident_list)
     app.router.add_get("/api/v1/incidents/{incident_id}", incidents.incident_detail)
