@@ -991,6 +991,7 @@ async def build_webhook_app(bot_instance=None) -> web.Application:
     import deployment_state
     import event_recorder
     import event_webhooks
+    import flaky_tests
     import incidents
     import living_fleet
     import load_test_results
@@ -1166,6 +1167,12 @@ async def build_webhook_app(bot_instance=None) -> web.Application:
     app.router.add_get(
         "/api/v1/load-tests/history", load_test_results.load_test_history
     )
+    # Flaky tests (#60): per-test outcome registry, proven-flaky
+    # detection, pinned rerun plans; never executes tests itself.
+    # Gated by FLAKY_TESTS_ENABLED / flaky_tests flag.
+    app.router.add_get("/api/v1/flaky-tests/status", flaky_tests.flaky_status)
+    app.router.add_post("/api/v1/flaky-tests/runs", flaky_tests.flaky_record)
+    app.router.add_get("/api/v1/flaky-tests/report", flaky_tests.flaky_report)
     app.router.add_post("/api/v1/incidents", incidents.incident_create)
     app.router.add_get("/api/v1/incidents", incidents.incident_list)
     app.router.add_get("/api/v1/incidents/{incident_id}", incidents.incident_detail)
