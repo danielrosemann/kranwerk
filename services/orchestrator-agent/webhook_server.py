@@ -992,6 +992,7 @@ async def build_webhook_app(bot_instance=None) -> web.Application:
     import event_recorder
     import event_webhooks
     import flaky_tests
+    import force_push_guardian
     import incidents
     import living_fleet
     import load_test_results
@@ -1173,6 +1174,19 @@ async def build_webhook_app(bot_instance=None) -> web.Application:
     app.router.add_get("/api/v1/flaky-tests/status", flaky_tests.flaky_status)
     app.router.add_post("/api/v1/flaky-tests/runs", flaky_tests.flaky_record)
     app.router.add_get("/api/v1/flaky-tests/report", flaky_tests.flaky_report)
+    # Force-push guardian (#79): push-event verdicts for protected and
+    # deployment branches; advisory, never rejects a push itself.
+    # Gated by FORCE_PUSH_GUARDIAN_ENABLED / force_push_guardian flag.
+    app.router.add_get(
+        "/api/v1/force-push-guardian/status", force_push_guardian.guardian_status
+    )
+    app.router.add_post(
+        "/api/v1/force-push-guardian/evaluate",
+        force_push_guardian.guardian_evaluate,
+    )
+    app.router.add_get(
+        "/api/v1/force-push-guardian/history", force_push_guardian.guardian_history
+    )
     app.router.add_post("/api/v1/incidents", incidents.incident_create)
     app.router.add_get("/api/v1/incidents", incidents.incident_list)
     app.router.add_get("/api/v1/incidents/{incident_id}", incidents.incident_detail)

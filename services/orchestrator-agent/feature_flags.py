@@ -152,6 +152,7 @@ client = FeatureFlagClient(
         "slo_budget": False,
         "load_test_results": False,
         "flaky_tests": False,
+        "force_push_guardian": False,
     }
 )
 

@@ -1595,6 +1595,60 @@ paths:
           description: Suite report
         "404":
           description: Flaky tests disabled or unknown suite
+  /api/v1/force-push-guardian/status:
+    get:
+      tags: [ForcePushGuardian]
+      summary: Protected/deployment branches and verdict counts
+      responses:
+        "200":
+          description: Guardian status
+        "404":
+          description: Force-push guardian disabled
+  /api/v1/force-push-guardian/evaluate:
+    post:
+      tags: [ForcePushGuardian]
+      summary: Evaluate one push event, get allow/warn/block verdict
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                repository: { type: string }
+                ref: { type: string }
+                before: { type: string, nullable: true }
+                after: { type: string, nullable: true }
+                forced: { type: boolean }
+                deleted: { type: boolean }
+                created: { type: boolean }
+                before_is_ancestor: { type: boolean, nullable: true }
+                pusher: { type: string, nullable: true }
+                commits:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      id: { type: string }
+                      verified: { type: boolean }
+      responses:
+        "200":
+          description: Allow or warn verdict with findings
+        "400":
+          description: Invalid push event or JSON body
+        "404":
+          description: Force-push guardian disabled
+        "422":
+          description: Block verdict with findings
+  /api/v1/force-push-guardian/history:
+    get:
+      tags: [ForcePushGuardian]
+      summary: Recent push evaluations, newest first
+      responses:
+        "200":
+          description: Evaluation history
+        "404":
+          description: Force-push guardian disabled
 components:
   securitySchemes:
     BearerAuth:

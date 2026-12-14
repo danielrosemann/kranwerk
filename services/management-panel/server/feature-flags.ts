@@ -221,6 +221,16 @@ export const FLAG_REGISTRY: FlagDefinition[] = [
     rules: {},
   },
   {
+    key: 'force_push_guardian',
+    description: 'Force-push guardian: push-event verdicts for protected/deployment branches.',
+    value_type: 'boolean',
+    default_value: false,
+    fail_mode: 'closed',
+    status: 'active',
+    expires_at: null,
+    rules: {},
+  },
+  {
     key: 'load_test_results',
     description: 'Load-test result registry: k6 runs, resource peaks, baseline deviation checks.',
     value_type: 'boolean',
