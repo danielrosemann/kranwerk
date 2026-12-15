@@ -1799,6 +1799,74 @@ paths:
           description: Invalid bundle input or JSON body
         "404":
           description: Debug bundle disabled
+  /api/v1/transporter-deploy/status:
+    get:
+      tags: [TransporterDeploy]
+      summary: Strategies, gate defaults and history size
+      responses:
+        "200":
+          description: Transporter deploy status
+        "404":
+          description: Transporter deploy disabled
+  /api/v1/transporter-deploy/plan:
+    post:
+      tags: [TransporterDeploy]
+      summary: Build a rolling or blue/green zero-downtime deploy plan
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                service: { type: string }
+                current_version: { type: string }
+                target_version: { type: string }
+                replicas: { type: integer }
+                strategy: { type: string, enum: [rolling, blue_green] }
+                max_unavailable: { type: integer }
+                readiness_required: { type: integer }
+                readiness_timeout_s: { type: number }
+                rollback_window_s: { type: number }
+                stateful: { type: boolean }
+                snapshot_id: { type: string }
+      responses:
+        "200":
+          description: Ordered deploy plan with readiness gates and rollback target
+        "400":
+          description: Invalid plan input or JSON body
+        "404":
+          description: Transporter deploy disabled
+  /api/v1/transporter-deploy/evaluate:
+    post:
+      tags: [TransporterDeploy]
+      summary: Judge one readiness gate from its observations
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                service: { type: string }
+                current_version: { type: string }
+                checks:
+                  type: array
+                  items: { type: string, enum: [pass, fail] }
+                readiness_required: { type: integer }
+                readiness_timeout_s: { type: number }
+                elapsed_s: { type: number }
+                error_rate: { type: number }
+                error_samples: { type: integer }
+      responses:
+        "200":
+          description: Gate verdict proceed or wait
+        "400":
+          description: Invalid gate input or JSON body
+        "404":
+          description: Transporter deploy disabled
+        "422":
+          description: Rollback recommended
 components:
   securitySchemes:
     BearerAuth:

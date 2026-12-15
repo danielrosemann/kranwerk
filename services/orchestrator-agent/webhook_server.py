@@ -1002,6 +1002,7 @@ async def build_webhook_app(bot_instance=None) -> web.Application:
     import self_healing
     import service_discovery
     import slo_budget
+    import transporter_deploy
     import worker_pool
 
     app.router.add_get("/api/v1/fleet/creatures", living_fleet.fleet_list)
@@ -1207,6 +1208,19 @@ async def build_webhook_app(bot_instance=None) -> web.Application:
     # nothing itself. Gated by DEBUG_BUNDLE_ENABLED / debug_bundle.
     app.router.add_get("/api/v1/debug-bundle/status", debug_bundle.debug_bundle_status)
     app.router.add_post("/api/v1/debug-bundle/build", debug_bundle.debug_bundle_build)
+    # Transporter deploy (#73): rolling/blue-green plans with
+    # readiness gates and a named rollback target; executes nothing.
+    # Gated by TRANSPORTER_DEPLOY_ENABLED / transporter_deploy.
+    app.router.add_get(
+        "/api/v1/transporter-deploy/status", transporter_deploy.transporter_status
+    )
+    app.router.add_post(
+        "/api/v1/transporter-deploy/plan", transporter_deploy.transporter_plan
+    )
+    app.router.add_post(
+        "/api/v1/transporter-deploy/evaluate",
+        transporter_deploy.transporter_evaluate,
+    )
     app.router.add_post("/api/v1/incidents", incidents.incident_create)
     app.router.add_get("/api/v1/incidents", incidents.incident_list)
     app.router.add_get("/api/v1/incidents/{incident_id}", incidents.incident_detail)
