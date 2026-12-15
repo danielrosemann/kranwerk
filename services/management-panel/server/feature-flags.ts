@@ -251,6 +251,16 @@ export const FLAG_REGISTRY: FlagDefinition[] = [
     rules: {},
   },
   {
+    key: 'transporter_deploy',
+    description: 'Transporter deploy: rolling/blue-green plans, readiness gates, rollback target.',
+    value_type: 'boolean',
+    default_value: false,
+    fail_mode: 'closed',
+    status: 'active',
+    expires_at: null,
+    rules: {},
+  },
+  {
     key: 'load_test_results',
     description: 'Load-test result registry: k6 runs, resource peaks, baseline deviation checks.',
     value_type: 'boolean',
