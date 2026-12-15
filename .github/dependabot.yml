@@ -68,6 +68,14 @@ updates:
         patterns:
           - "*"
         dependency-type: "development"
+
+// typescript eslint will auf ^8.75.0 hochziehen, wir haben bewusst auf 5.9.3 downgradet in PR 516 
+    ignore:
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-major"]
+
+
+
     labels:
       - "dependencies"
       - "javascript"
