@@ -185,7 +185,7 @@ def _parse_compose(name: str, raw: Any) -> Tuple[Optional[Dict[str, Any]], str]:
         try:
             port = int(parts[-2]) if len(parts) >= 2 else int(parts[0])
         except ValueError:
-            return None, f"{name}: unparseable port mapping {item!r}."
+            return None, f"{name}: unparsable port mapping {item!r}."
         host = parts[0] if len(parts) == 3 else ""
         endpoints.append({"protocol": protocol, "host": host, "port": port, "path": ""})
     # Explicit discovery labels win over / extend the port mappings.
@@ -195,7 +195,7 @@ def _parse_compose(name: str, raw: Any) -> Tuple[Optional[Dict[str, Any]], str]:
             continue
         match = re.match(r"^(?:(\w+)://)?([^:/]*)(?::(\d+))?(/\S*)?$", item)
         if not match or not match.group(3):
-            return None, f"{name}: unparseable infra-pilot.endpoint {item!r}."
+            return None, f"{name}: unparsable infra-pilot.endpoint {item!r}."
         endpoints.append(
             {
                 "protocol": (match.group(1) or "tcp").lower(),
