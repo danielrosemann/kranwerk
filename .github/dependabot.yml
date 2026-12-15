@@ -68,6 +68,15 @@ updates:
         patterns:
           - "*"
         dependency-type: "development"
+
+
+    # typescript-eslint ist inkompatibel mit TypeScript 7;
+    # bewusst auf 5.9.3 downgegradet in PR #516
+    ignore:
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-major"]
+
+
     labels:
       - "dependencies"
       - "javascript"
