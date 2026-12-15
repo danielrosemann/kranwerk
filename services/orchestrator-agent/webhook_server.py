@@ -988,6 +988,7 @@ async def build_webhook_app(bot_instance=None) -> web.Application:
     import alert_management
     import auto_rollback
     import cron_jobs
+    import debug_bundle
     import deployment_state
     import event_recorder
     import event_webhooks
@@ -1201,6 +1202,11 @@ async def build_webhook_app(bot_instance=None) -> web.Application:
     app.router.add_post(
         "/api/v1/worker-pool/jobs/{job_id}/cancel", worker_pool.pool_cancel
     )
+    # Swamp debugger (#98): merges one service's logs, events,
+    # metrics and config diff into one diagnostic bundle; collects
+    # nothing itself. Gated by DEBUG_BUNDLE_ENABLED / debug_bundle.
+    app.router.add_get("/api/v1/debug-bundle/status", debug_bundle.debug_bundle_status)
+    app.router.add_post("/api/v1/debug-bundle/build", debug_bundle.debug_bundle_build)
     app.router.add_post("/api/v1/incidents", incidents.incident_create)
     app.router.add_get("/api/v1/incidents", incidents.incident_list)
     app.router.add_get("/api/v1/incidents/{incident_id}", incidents.incident_detail)

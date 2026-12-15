@@ -1759,6 +1759,46 @@ paths:
           description: Only queued jobs can be cancelled
         "404":
           description: Worker pool disabled
+  /api/v1/debug-bundle/status:
+    get:
+      tags: [DebugBundle]
+      summary: Bundle limits and error levels
+      responses:
+        "200":
+          description: Debug bundle status
+        "404":
+          description: Debug bundle disabled
+  /api/v1/debug-bundle/build:
+    post:
+      tags: [DebugBundle]
+      summary: Merge logs, events, metrics and config diff into one bundle
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                service: { type: string }
+                logs:
+                  type: array
+                  items: { type: object }
+                events:
+                  type: array
+                  items: { type: object }
+                metrics:
+                  type: array
+                  items: { type: object }
+                config_before: { type: object, nullable: true }
+                config_after: { type: object, nullable: true }
+                gap_threshold_s: { type: number }
+      responses:
+        "200":
+          description: Diagnostic bundle with timeline and error signatures
+        "400":
+          description: Invalid bundle input or JSON body
+        "404":
+          description: Debug bundle disabled
 components:
   securitySchemes:
     BearerAuth:
