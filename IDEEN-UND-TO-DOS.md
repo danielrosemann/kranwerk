@@ -123,7 +123,7 @@ zugesagten Produktfunktionen.
 
 ## Offene To-dos aus der Portierung
 
-- [x] **Portierungsstand verifizieren:** (verifiziert 2026-12-15, siehe `TRAUMALANG-GAPS.md`) Die Notizen widersprechen sich zum
+- [x] **Portierungsstand verifizieren:** (verified 2026-12-15, see `TRAUMALANG-GAPS.md`) Die Notizen widersprechen sich zum
   Lesestand einzelner Dateien und zu erledigten Teilaufgaben. `TRAUMALANG-GAPS`
   nennt beispielsweise `test_update_flow.py` teils nur bis Zeile 50 gelesen
   und später ab Zeile 51 offen, während die Übersicht die Datei als vollständig
@@ -135,19 +135,19 @@ zugesagten Produktfunktionen.
   `src/components/` und `src/pages/`) war laut Notizen vollständig offen.
   Dateiweise mit kleinen Modulen beginnen; OpenAPI-Verträge als
   Schnittstellenquelle lesen, nicht als Portierungsziel.
-- [x] **Fehlende Testbereiche inventarisieren:** (verifiziert 2026-12-15, siehe `TRAUMALANG-GAPS.md`) Dateien in
+- [x] **Fehlende Testbereiche inventarisieren:** (verified 2026-12-15, see `TRAUMALANG-GAPS.md`) Dateien in
   `tests/infrastructure/`, `tests/discord/`, `tests/load/`,
   `tests/orchestrator/` und `tests/fixtures/` erfassen und entscheiden, ob sie
   portiert werden sollen.
-- [x] **Offene CLI-Reste klären:** (verifiziert 2026-12-15, siehe `TRAUMALANG-GAPS.md`) `cli/ipilot/commands/__init__.py` ab Zeile 51
+- [x] **Offene CLI-Reste klären:** (verified 2026-12-15, see `TRAUMALANG-GAPS.md`) `cli/ipilot/commands/__init__.py` ab Zeile 51
   (`__all__`) und `cli/ipilot/commands/pet.py` ab Zeile 61 (`rename`) sind in
   der Lückenliste als offene Teile aufgeführt; verifizieren, ob sie bereits
   abgedeckt wurden.
-- [x] **`test_update_flow.py` vervollständigen oder Status korrigieren:** (verifiziert 2026-12-15, siehe `TRAUMALANG-GAPS.md`) Die
+- [x] **`test_update_flow.py` vervollständigen oder Status korrigieren:** (verified 2026-12-15, see `TRAUMALANG-GAPS.md`) Die
   Lückenliste nennt den nicht gelesenen/nicht portierten Rest ab Zeile 51,
   darunter Stub-Bodies, Tests und Assertions; der abweichende Status in der
   Übersicht muss dabei aufgelöst werden.
-- [x] **Semantische Abdeckung nicht überzeichnen:** (verifiziert 2026-12-15, siehe `TRAUMALANG-GAPS.md`) Die vorhandenen `.tl`-
+- [x] **Semantische Abdeckung nicht überzeichnen:** (verified 2026-12-15, see `TRAUMALANG-GAPS.md`) Die vorhandenen `.tl`-
   Übertragungen als Skizzen behandeln, solange ihre Funktionen nur aus
   Hüllen, Kommentaren oder Ausgabetext bestehen. Nicht unterstützte
   Quellkonstrukte ausdrücklich als Warnung festhalten, nicht als äquivalent
