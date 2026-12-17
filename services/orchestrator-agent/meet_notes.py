@@ -117,7 +117,7 @@ def render_compose(payload: Dict[str, Any]) -> Dict[str, Any]:
         "# infra-pilot Meet - generated, review before deploy\n"
         "services:\n"
         "  whisper:\n"
-        "    image: ghcr.io/speaches-ai/speaches:latest-cpu\n"
+        "    image: onerahmet/openai-whisper-asr-webservice:latest\n"
         "    environment:\n"
         "      - WHISPER__MODEL=%s\n" % model + '    ports: ["8000:8000"]\n'
         "  ollama:\n"
