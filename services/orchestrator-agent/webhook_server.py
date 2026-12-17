@@ -993,6 +993,7 @@ async def build_webhook_app(bot_instance=None) -> web.Application:
     import event_recorder
     import event_webhooks
     import flaky_tests
+    import focus_dns
     import force_push_guardian
     import incidents
     import living_fleet
@@ -1221,6 +1222,12 @@ async def build_webhook_app(bot_instance=None) -> web.Application:
         "/api/v1/transporter-deploy/evaluate",
         transporter_deploy.transporter_evaluate,
     )
+    # Focus DNS (campaign 2): category/schedule policy + AdGuard
+    # config rendering; runs no DNS server itself.
+    # Gated by FOCUS_DNS_ENABLED / focus_dns.
+    app.router.add_get("/api/v1/focus-dns/status", focus_dns.focus_dns_status)
+    app.router.add_post("/api/v1/focus-dns/evaluate", focus_dns.focus_dns_evaluate)
+    app.router.add_post("/api/v1/focus-dns/render", focus_dns.focus_dns_render)
     app.router.add_post("/api/v1/incidents", incidents.incident_create)
     app.router.add_get("/api/v1/incidents", incidents.incident_list)
     app.router.add_get("/api/v1/incidents/{incident_id}", incidents.incident_detail)
