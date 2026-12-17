@@ -1912,6 +1912,51 @@ paths:
           description: Invalid JSON body
         "404":
           description: Focus DNS disabled
+  /api/v1/mission-control/status:
+    get:
+      tags: [MissionControl]
+      summary: Registry size and stuck/afk thresholds
+      responses:
+        "200":
+          description: Mission Control status
+        "404":
+          description: Mission Control disabled
+  /api/v1/mission-control/heartbeat:
+    post:
+      tags: [MissionControl]
+      summary: Agent heartbeat with status, task, tokens and cost
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                agent_id: { type: string }
+                host: { type: string }
+                task: { type: string }
+                status: { type: string, enum: [coding, waiting, done, error] }
+                tokens_used: { type: integer }
+                cost_eur: { type: number }
+                last_log: { type: string }
+      responses:
+        "200":
+          description: Classified agent state
+        "400":
+          description: Invalid heartbeat or JSON body
+        "404":
+          description: Mission Control disabled
+        "422":
+          description: Agent needs attention (error loop, stuck, afk)
+  /api/v1/mission-control/fleet:
+    get:
+      tags: [MissionControl]
+      summary: All agents classified, attention list, token and cost totals
+      responses:
+        "200":
+          description: Fleet overview
+        "404":
+          description: Mission Control disabled
 components:
   securitySchemes:
     BearerAuth:

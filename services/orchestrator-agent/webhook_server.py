@@ -998,6 +998,7 @@ async def build_webhook_app(bot_instance=None) -> web.Application:
     import incidents
     import living_fleet
     import load_test_results
+    import mission_control
     import policy_check
     import resource_hog_guard
     import self_healing
@@ -1228,6 +1229,19 @@ async def build_webhook_app(bot_instance=None) -> web.Application:
     app.router.add_get("/api/v1/focus-dns/status", focus_dns.focus_dns_status)
     app.router.add_post("/api/v1/focus-dns/evaluate", focus_dns.focus_dns_evaluate)
     app.router.add_post("/api/v1/focus-dns/render", focus_dns.focus_dns_render)
+    # Mission Control (campaign 2): coding-agent registry and
+    # stuck/error-loop judgement; observes, executes nothing.
+    # Gated by MISSION_CONTROL_ENABLED / mission_control.
+    app.router.add_get(
+        "/api/v1/mission-control/status", mission_control.mission_control_status
+    )
+    app.router.add_post(
+        "/api/v1/mission-control/heartbeat",
+        mission_control.mission_control_heartbeat,
+    )
+    app.router.add_get(
+        "/api/v1/mission-control/fleet", mission_control.mission_control_fleet
+    )
     app.router.add_post("/api/v1/incidents", incidents.incident_create)
     app.router.add_get("/api/v1/incidents", incidents.incident_list)
     app.router.add_get("/api/v1/incidents/{incident_id}", incidents.incident_detail)

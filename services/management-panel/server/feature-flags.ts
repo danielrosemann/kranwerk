@@ -271,6 +271,16 @@ export const FLAG_REGISTRY: FlagDefinition[] = [
     rules: {},
   },
   {
+    key: 'mission_control',
+    description: 'Mission Control: coding-agent registry, stuck and error-loop detection.',
+    value_type: 'boolean',
+    default_value: false,
+    fail_mode: 'closed',
+    status: 'active',
+    expires_at: null,
+    rules: {},
+  },
+  {
     key: 'load_test_results',
     description: 'Load-test result registry: k6 runs, resource peaks, baseline deviation checks.',
     value_type: 'boolean',
