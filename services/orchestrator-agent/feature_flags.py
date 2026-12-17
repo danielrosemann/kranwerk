@@ -157,6 +157,7 @@ client = FeatureFlagClient(
         "debug_bundle": False,
         "transporter_deploy": False,
         "focus_dns": False,
+        "mission_control": False,
     }
 )
 
