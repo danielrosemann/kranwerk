@@ -158,6 +158,7 @@ client = FeatureFlagClient(
         "transporter_deploy": False,
         "focus_dns": False,
         "mission_control": False,
+        "meet_notes": False,
     }
 )
 

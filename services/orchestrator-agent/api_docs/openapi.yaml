@@ -1957,6 +1957,54 @@ paths:
           description: Fleet overview
         "404":
           description: Mission Control disabled
+  /api/v1/meet/status:
+    get:
+      tags: [Meet]
+      summary: Extraction capabilities and limits
+      responses:
+        "200":
+          description: Meet notes status
+        "404":
+          description: Meet notes disabled
+  /api/v1/meet/notes:
+    post:
+      tags: [Meet]
+      summary: Diarized segments to action items, decisions, questions
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                title: { type: string }
+                segments:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      speaker: { type: string }
+                      start: { type: number }
+                      end: { type: number }
+                      text: { type: string }
+      responses:
+        "200":
+          description: Meeting notes with speaker talk share
+        "400":
+          description: Invalid segments or JSON body
+        "404":
+          description: Meet notes disabled
+  /api/v1/meet/compose:
+    post:
+      tags: [Meet]
+      summary: Render Whisper plus Ollama docker-compose snippet
+      responses:
+        "200":
+          description: Rendered compose snippet
+        "400":
+          description: Invalid JSON body
+        "404":
+          description: Meet notes disabled
 components:
   securitySchemes:
     BearerAuth:

@@ -998,6 +998,7 @@ async def build_webhook_app(bot_instance=None) -> web.Application:
     import incidents
     import living_fleet
     import load_test_results
+    import meet_notes
     import mission_control
     import policy_check
     import resource_hog_guard
@@ -1242,6 +1243,12 @@ async def build_webhook_app(bot_instance=None) -> web.Application:
     app.router.add_get(
         "/api/v1/mission-control/fleet", mission_control.mission_control_fleet
     )
+    # Meet notes (campaign 2): diarized transcript segments to
+    # action items/decisions/questions; runs no model itself.
+    # Gated by MEET_NOTES_ENABLED / meet_notes.
+    app.router.add_get("/api/v1/meet/status", meet_notes.meet_status)
+    app.router.add_post("/api/v1/meet/notes", meet_notes.meet_notes_handler)
+    app.router.add_post("/api/v1/meet/compose", meet_notes.meet_compose_handler)
     app.router.add_post("/api/v1/incidents", incidents.incident_create)
     app.router.add_get("/api/v1/incidents", incidents.incident_list)
     app.router.add_get("/api/v1/incidents/{incident_id}", incidents.incident_detail)
