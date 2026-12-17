@@ -993,6 +993,7 @@ async def build_webhook_app(bot_instance=None) -> web.Application:
     import event_recorder
     import event_webhooks
     import flaky_tests
+    import focus_dns
     import force_push_guardian
     import incidents
     import living_fleet
@@ -1004,8 +1005,6 @@ async def build_webhook_app(bot_instance=None) -> web.Application:
     import slo_budget
     import transporter_deploy
     import worker_pool
-
-    import focus_dns
 
     app.router.add_get("/api/v1/fleet/creatures", living_fleet.fleet_list)
     app.router.add_get(
