@@ -1867,6 +1867,51 @@ paths:
           description: Transporter deploy disabled
         "422":
           description: Rollback recommended
+  /api/v1/focus-dns/status:
+    get:
+      tags: [FocusDns]
+      summary: Categories, blocklists and history size
+      responses:
+        "200":
+          description: Focus DNS status
+        "404":
+          description: Focus DNS disabled
+  /api/v1/focus-dns/evaluate:
+    post:
+      tags: [FocusDns]
+      summary: Judge one domain against category windows
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                domain: { type: string }
+                hour: { type: integer, minimum: 0, maximum: 23 }
+                allowlist:
+                  type: array
+                  items: { type: string }
+      responses:
+        "200":
+          description: Domain allowed
+        "400":
+          description: Invalid domain, hour or JSON body
+        "404":
+          description: Focus DNS disabled
+        "422":
+          description: Domain blocked by active category window
+  /api/v1/focus-dns/render:
+    post:
+      tags: [FocusDns]
+      summary: Render AdGuard Home filtering rules from the policy
+      responses:
+        "200":
+          description: Rendered AdGuard Home rules
+        "400":
+          description: Invalid JSON body
+        "404":
+          description: Focus DNS disabled
 components:
   securitySchemes:
     BearerAuth:
