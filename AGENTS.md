@@ -61,3 +61,8 @@ statt anzunehmen, dass die Tests einer Komponente den gesamten Ablauf abdecken.
 - sei token effizient
 - wenn ich bullshit sage sag es mir
 - sei kreativ, mach ruhig wilde features die erstmal dumm wirken
+- kein neuer Port und kein neues Repo, solange ein angefangenes Projekt
+  keinen geschlossenen Loop hat (gebaut + getestet + gemergt)
+- jede Session endet mit einem Merge oder einer expliziten Entscheidung,
+  nicht mit einer Liste
+- "find open todos" nur, wenn die vorherige Liste leer ist
