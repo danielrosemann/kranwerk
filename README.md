@@ -21,9 +21,8 @@ It is an internal operations tool, not a public hosting platform.
 
 - [What you get](#what-you-get)
 - [Screenshots](#screenshots)
-- [Architecture](docs/ARCHITECTURE.md) ·
-  [Operations](docs/OPERATIONS.md) · [Incidents](docs/INCIDENTS.md)
-- [Quickstart](#quickstart)
+- [Architecture](#architecture)
+- [5-minute quickstart](#5-minute-quickstart)
 - [Configuration](#configuration)
 - [Usage](#usage)
 - [API reference](#api-reference)
