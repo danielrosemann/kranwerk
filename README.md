@@ -1,6 +1,6 @@
 # Infra Pilot
 
-[![CI](https://github.com/drosemann/infra-pilot/actions/workflows/ci.yml/badge.svg)](https://github.com/drosemann/infra-pilot/actions/workflows/ci.yml)
+[![CI](https://github.com/danielrosemann/infra-pilot/actions/workflows/ci.yml/badge.svg)](https://github.com/danielrosemann/infra-pilot/actions/workflows/ci.yml)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue)](https://www.python.org)
 [![Node 22+](https://img.shields.io/badge/node-22%2B-green)](https://nodejs.org)
 [![Docker](https://img.shields.io/badge/docker-compose-blue)](./docker-compose.yml)
@@ -22,7 +22,7 @@ It is an internal operations tool, not a public hosting platform.
 - [What you get](#what-you-get)
 - [Screenshots](#screenshots)
 - [Architecture](#architecture)
-- [Quickstart](#quickstart)
+- [5-minute quickstart](#5-minute-quickstart)
 - [Configuration](#configuration)
 - [Usage](#usage)
 - [API reference](#api-reference)
@@ -127,7 +127,7 @@ Details: [wiki/06-Architecture](./wiki/06-Architecture.md),
 
 ---
 
-## Quickstart
+## 5-minute quickstart
 
 ### Prerequisites
 
@@ -140,7 +140,7 @@ Details: [wiki/06-Architecture](./wiki/06-Architecture.md),
 ### Full local stack (recommended)
 
 ```bash
-git clone https://github.com/drosemann/infra-pilot.git
+git clone https://github.com/danielrosemann/infra-pilot.git
 cd infra-pilot
 cp .env.example .env
 bash scripts/generate-env.sh
@@ -410,7 +410,7 @@ Service guides:
 
 ## TraumaLang port
 
-Selected modules exist as [TraumaLang v2.2](https://github.com/drosemann/TraumaLang)
+Selected modules exist as [TraumaLang v2.2](https://github.com/danielrosemann/TraumaLang)
 programs (`.tl`, satirical language compiling to C via `traumalang`).
 See [docs/TRAUMALANG](./docs/TRAUMALANG.md) for the translated files and
 keyword mappings, and [TRAUMALANG-GAPS](./TRAUMALANG-GAPS.md) for everything
@@ -465,6 +465,36 @@ branches.
 - [ ] Signed artifacts and SBOM publishing
 
 ---
+
+## Supported tools and platforms
+
+![Docker](https://img.shields.io/badge/Docker-2496ED?style=flat-square&logo=docker&logoColor=white)
+![Python](https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white)
+![React](https://img.shields.io/badge/React-20232A?style=flat-square&logo=react&logoColor=61DAFB)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white)
+![Node.js](https://img.shields.io/badge/Node.js-339933?style=flat-square&logo=nodedotjs&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?style=flat-square&logo=postgresql&logoColor=white)
+![Redis](https://img.shields.io/badge/Redis-DC382D?style=flat-square&logo=redis&logoColor=white)
+![Prometheus](https://img.shields.io/badge/Prometheus-E6522C?style=flat-square&logo=prometheus&logoColor=white)
+![Grafana](https://img.shields.io/badge/Grafana-F46800?style=flat-square&logo=grafana&logoColor=white)
+![Kubernetes](https://img.shields.io/badge/Kubernetes-326CE5?style=flat-square&logo=kubernetes&logoColor=white)
+![Discord](https://img.shields.io/badge/Discord-5865F2?style=flat-square&logo=discord&logoColor=white)
+![GitHub Actions](https://img.shields.io/badge/GitHub%20Actions-2088FF?style=flat-square&logo=githubactions&logoColor=white)
+
+## Resources
+
+- [Architecture](docs/ARCHITECTURE.md) ·
+  [Operations](docs/OPERATIONS.md) · [Incidents](docs/INCIDENTS.md)
+- [Security policy](SECURITY.md) · [Contributing](CONTRIBUTING.md) ·
+  [Code of conduct](CODE_OF_CONDUCT.md)
+- [Changelog](CHANGELOG.md) · [Support](SUPPORT.md) ·
+  [Cheat sheet](cheat-sheet.md)
+- [Docker Compose docs](https://docs.docker.com/compose/) ·
+  [Helm docs](https://helm.sh/docs/)
+
+## Star history
+
+[![Star History Chart](https://api.star-history.com/svg?repos=danielrosemann/infra-pilot&type=Date)](https://star-history.com/#danielrosemann/infra-pilot&Date)
 
 ## License
 
