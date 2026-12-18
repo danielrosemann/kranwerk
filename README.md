@@ -496,7 +496,6 @@ branches.
 
 [![Star History Chart](https://api.star-history.com/svg?repos=danielrosemann/infra-pilot&type=Date)](https://star-history.com/#danielrosemann/infra-pilot&Date)
 
-
 ## License
 
 The current project code for which maintainer Daniel Rosemann holds the
