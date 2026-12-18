@@ -19,29 +19,32 @@ It is an internal operations tool, not a public hosting platform.
 
 ## Table of contents
 
-- [What you get](#what-you-get)
-- [Screenshots](#screenshots)
-- [Architecture](#architecture)
-- [5-minute quickstart](#5-minute-quickstart)
-- [Configuration](#configuration)
-- [Usage](#usage)
-- [API reference](#api-reference)
-- [Deployment](#deployment)
-- [Observability](#observability)
-- [Backup and restore](#backup-and-restore)
-- [Security](#security)
-- [Testing and quality gates](#testing-and-quality-gates)
-- [Project structure](#project-structure)
-- [TraumaLang port](#traumalang-port)
-- [Documentation map](#documentation-map)
-- [Contributing](#contributing)
-- [Support](#support)
-- [Roadmap](#roadmap)
-- [License](#license)
+- [📖 About](#-about)
+- [🖼️ Screenshots](#️-screenshots)
+- [🏗️ Architecture](#️-architecture)
+- [🚀 5-minute quickstart](#-5-minute-quickstart)
+- [⚙️ Configuration](#️-configuration)
+- [💻 Usage](#-usage)
+- [🔌 API reference](#-api-reference)
+- [☁️ Deployment](#️-deployment)
+- [📊 Observability](#-observability)
+- [💾 Backup and restore](#-backup-and-restore)
+- [🔒 Security](#-security)
+- [✅ Testing and quality gates](#-testing-and-quality-gates)
+- [🗂️ Project structure](#️-project-structure)
+- [🎭 TraumaLang port](#-traumalang-port)
+- [📚 Documentation](#-documentation)
+- [🤝 Contributing](#-contributing)
+- [🆘 Support](#-support)
+- [🗺️ Roadmap](#️-roadmap)
+- [🧩 Supported tools and platforms](#-supported-tools-and-platforms)
+- [🔗 Resources](#-resources)
+- [⭐ Star history](#-star-history)
+- [📄 License](#-license)
 
 ---
 
-## What you get
+## 📖 About
 
 | Capability | Where | Notes |
 | --- | --- | --- |
@@ -70,7 +73,7 @@ you already own.
 
 ---
 
-## Screenshots
+## 🖼️ Screenshots
 
 > Status: real captures from a running demo stack (panel v0.1.0,
 > captured 2026-09-28, logged in as demo admin with seeded demo data:
@@ -97,7 +100,7 @@ you already own.
 
 ---
 
-## Architecture
+## 🏗️ Architecture
 
 ```mermaid
 flowchart LR
@@ -127,7 +130,7 @@ Details: [wiki/06-Architecture](./wiki/06-Architecture.md),
 
 ---
 
-## 5-minute quickstart
+## 🚀 5-minute quickstart
 
 ### Prerequisites
 
@@ -199,7 +202,7 @@ Details: [wiki/13-Update-Flow](./wiki/13-Update-Flow.md).
 
 ---
 
-## Configuration
+## ⚙️ Configuration
 
 Copy `.env.example` to `.env`. Never commit `.env`.
 Run `bash scripts/generate-env.sh` to fill empty secrets.
@@ -222,7 +225,7 @@ Details: [wiki/03-Configuration](./wiki/03-Configuration.md),
 
 ---
 
-## Usage
+## 💻 Usage
 
 ### Panel workflow
 
@@ -269,7 +272,7 @@ tokens fail closed with `503`.
 
 ---
 
-## API reference
+## 🔌 API reference
 
 Generated contracts take precedence over prose:
 
@@ -290,7 +293,7 @@ Auth matrix: [wiki/11-Auth-Matrix](./wiki/11-Auth-Matrix.md).
 
 ---
 
-## Deployment
+## ☁️ Deployment
 
 ### Docker Compose
 
@@ -317,7 +320,7 @@ Review variables before applying to a real environment.
 
 ---
 
-## Observability
+## 📊 Observability
 
 - Orchestrator exposes `/health`, `/ready`, and `/metrics`.
 - Panel exposes `/health` and `/api/health` for Compose probes.
@@ -330,7 +333,7 @@ Runbook: [wiki/10-Troubleshooting](./wiki/10-Troubleshooting.md).
 
 ---
 
-## Backup and restore
+## 💾 Backup and restore
 
 ```bash
 bash scripts/db-backup.sh
@@ -351,7 +354,7 @@ Details: [wiki/12-Backup-Restore](./wiki/12-Backup-Restore.md).
 
 ---
 
-## Security
+## 🔒 Security
 
 Summary only. The binding policy is [SECURITY](./SECURITY.md).
 
@@ -368,7 +371,7 @@ Summary only. The binding policy is [SECURITY](./SECURITY.md).
 
 ---
 
-## Testing and quality gates
+## ✅ Testing and quality gates
 
 ```bash
 pytest tests/ -q
@@ -383,7 +386,7 @@ See [.github/workflows/ci.yml](./.github/workflows/ci.yml).
 
 ---
 
-## Project structure
+## 🗂️ Project structure
 
 ```text
 cli/                      ipilot Typer CLI
@@ -408,7 +411,7 @@ Service guides:
 
 ---
 
-## TraumaLang port
+## 🎭 TraumaLang port
 
 Selected modules exist as [TraumaLang v2.2](https://github.com/danielrosemann/TraumaLang)
 programs (`.tl`, satirical language compiling to C via `traumalang`).
@@ -418,7 +421,7 @@ still missing. Build/test status of all `.tl` files: not executed.
 
 ---
 
-## Documentation map
+## 📚 Documentation
 
 | Audience | Start here |
 | --- | --- |
@@ -430,7 +433,7 @@ still missing. Build/test status of all `.tl` files: not executed.
 
 ---
 
-## Contributing
+## 🤝 Contributing
 
 We welcome bug fixes, features, docs, and ideas.
 Please read [CONTRIBUTING](./CONTRIBUTING.md) and the
@@ -446,7 +449,7 @@ branches.
 
 ---
 
-## Support
+## 🆘 Support
 
 - Issues: use the bug report and feature request templates.
 - Docs: check [FAQ](./wiki/09-FAQ.md) and
@@ -456,7 +459,7 @@ branches.
 
 ---
 
-## Roadmap
+## 🗺️ Roadmap
 
 - [ ] Tagged `1.0` release with stability guarantees
 - [ ] Production Helm values and upgrade notes
@@ -466,7 +469,7 @@ branches.
 
 ---
 
-## Supported tools and platforms
+## 🧩 Supported tools and platforms
 
 ![Docker](https://img.shields.io/badge/Docker-2496ED?style=flat-square&logo=docker&logoColor=white)
 ![Python](https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white)
@@ -481,7 +484,7 @@ branches.
 ![Discord](https://img.shields.io/badge/Discord-5865F2?style=flat-square&logo=discord&logoColor=white)
 ![GitHub Actions](https://img.shields.io/badge/GitHub%20Actions-2088FF?style=flat-square&logo=githubactions&logoColor=white)
 
-## Resources
+## 🔗 Resources
 
 - [Architecture](docs/ARCHITECTURE.md) ·
   [Operations](docs/OPERATIONS.md) · [Incidents](docs/INCIDENTS.md)
@@ -492,11 +495,11 @@ branches.
 - [Docker Compose docs](https://docs.docker.com/compose/) ·
   [Helm docs](https://helm.sh/docs/)
 
-## Star history
+## ⭐ Star history
 
 [![Star History Chart](https://api.star-history.com/svg?repos=danielrosemann/infra-pilot&type=Date)](https://star-history.com/#danielrosemann/infra-pilot&Date)
 
-## License
+## 📄 License
 
 The current project code for which maintainer Daniel Rosemann holds the
 rights is made available under the MIT License; see [LICENSE](./LICENSE).
@@ -539,6 +542,6 @@ as an internal tool for lean VPS and game-server operations.
 Built during FISI training; maintained as a learning project with
 production-grade hygiene.
 
-## Performance
+## ⚡ Performance
 
 See [docs/PERFORMANCE.md](docs/PERFORMANCE.md) for the living performance log (one section per branch).
