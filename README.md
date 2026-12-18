@@ -494,9 +494,7 @@ branches.
 
 ## Star history
 
-[![Star History Chart](https://api.star-history.com/svg?
-repos=danielrosemann/infra-pilot&type=Date)]
-(https://star-history.com/#danielrosemann/infra-pilot&Date)
+[![Star History Chart](https://api.star-history.com/svg?repos=danielrosemann/infra-pilot&type=Date)](https://star-history.com/#danielrosemann/infra-pilot&Date)
 
 
 ## License
