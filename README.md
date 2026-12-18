@@ -21,7 +21,8 @@ It is an internal operations tool, not a public hosting platform.
 
 - [What you get](#what-you-get)
 - [Screenshots](#screenshots)
-- [Architecture](#architecture)
+- [Architecture](docs/ARCHITECTURE.md) ·
+  [Operations](docs/OPERATIONS.md) · [Incidents](docs/INCIDENTS.md)
 - [Quickstart](#quickstart)
 - [Configuration](#configuration)
 - [Usage](#usage)
@@ -483,14 +484,20 @@ branches.
 
 ## Resources
 
-- [Architecture](docs/ARCHITECTURE.md) · [Operations](docs/OPERATIONS.md) · [Incidents](docs/INCIDENTS.md)
-- [Security policy](SECURITY.md) · [Contributing](CONTRIBUTING.md) · [Code of conduct](CODE_OF_CONDUCT.md)
-- [Changelog](CHANGELOG.md) · [Support](SUPPORT.md) · [Cheat sheet](cheat-sheet.md)
-- [Docker Compose docs](https://docs.docker.com/compose/) · [Helm docs](https://helm.sh/docs/)
+- [Architecture](docs/ARCHITECTURE.md) ·
+  [Operations](docs/OPERATIONS.md) · [Incidents](docs/INCIDENTS.md)
+- [Security policy](SECURITY.md) · [Contributing](CONTRIBUTING.md) ·
+  [Code of conduct](CODE_OF_CONDUCT.md)
+- [Changelog](CHANGELOG.md) · [Support](SUPPORT.md) ·
+  [Cheat sheet](cheat-sheet.md)
+- [Docker Compose docs](https://docs.docker.com/compose/) ·
+  [Helm docs](https://helm.sh/docs/)
 
 ## Star history
 
-[![Star History Chart](https://api.star-history.com/svg?repos=danielrosemann/infra-pilot&type=Date)](https://star-history.com/#danielrosemann/infra-pilot&Date)
+[![Star History Chart](https://api.star-history.com/svg?
+repos=danielrosemann/infra-pilot&type=Date)]
+(https://star-history.com/#danielrosemann/infra-pilot&Date)
 
 
 ## License
