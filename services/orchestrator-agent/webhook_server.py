@@ -528,6 +528,14 @@ async def deployment_apply(request: web.Request) -> web.Response:
         )
     result = await ManifestEngine(dry_run=dry_run).reconcile(desired)
     status = 200 if not result.errors else 207
+    if not dry_run:
+        try:
+            from telemetry_producer import deployment_applied
+
+            containers = getattr(desired, "containers", []) or []
+            deployment_applied(len(containers), success=not result.errors)
+        except Exception:
+            pass
     return web.json_response(_serialize_rbac(result), status=status)
 
 
@@ -993,13 +1001,10 @@ async def build_webhook_app(bot_instance=None) -> web.Application:
     import event_recorder
     import event_webhooks
     import flaky_tests
-    import focus_dns
     import force_push_guardian
     import incidents
     import living_fleet
     import load_test_results
-    import meet_notes
-    import mission_control
     import policy_check
     import resource_hog_guard
     import self_healing
@@ -1224,31 +1229,6 @@ async def build_webhook_app(bot_instance=None) -> web.Application:
         "/api/v1/transporter-deploy/evaluate",
         transporter_deploy.transporter_evaluate,
     )
-    # Focus DNS (campaign 2): category/schedule policy + AdGuard
-    # config rendering; runs no DNS server itself.
-    # Gated by FOCUS_DNS_ENABLED / focus_dns.
-    app.router.add_get("/api/v1/focus-dns/status", focus_dns.focus_dns_status)
-    app.router.add_post("/api/v1/focus-dns/evaluate", focus_dns.focus_dns_evaluate)
-    app.router.add_post("/api/v1/focus-dns/render", focus_dns.focus_dns_render)
-    # Mission Control (campaign 2): coding-agent registry and
-    # stuck/error-loop judgement; observes, executes nothing.
-    # Gated by MISSION_CONTROL_ENABLED / mission_control.
-    app.router.add_get(
-        "/api/v1/mission-control/status", mission_control.mission_control_status
-    )
-    app.router.add_post(
-        "/api/v1/mission-control/heartbeat",
-        mission_control.mission_control_heartbeat,
-    )
-    app.router.add_get(
-        "/api/v1/mission-control/fleet", mission_control.mission_control_fleet
-    )
-    # Meet notes (campaign 2): diarized transcript segments to
-    # action items/decisions/questions; runs no model itself.
-    # Gated by MEET_NOTES_ENABLED / meet_notes.
-    app.router.add_get("/api/v1/meet/status", meet_notes.meet_status)
-    app.router.add_post("/api/v1/meet/notes", meet_notes.meet_notes_handler)
-    app.router.add_post("/api/v1/meet/compose", meet_notes.meet_compose_handler)
     app.router.add_post("/api/v1/incidents", incidents.incident_create)
     app.router.add_get("/api/v1/incidents", incidents.incident_list)
     app.router.add_get("/api/v1/incidents/{incident_id}", incidents.incident_detail)
