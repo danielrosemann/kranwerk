@@ -6,45 +6,61 @@
 [![Docker](https://img.shields.io/badge/docker-compose-blue)](./docker-compose.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](./LICENSE)
 
-> Docker-native infrastructure control plane: a React/Express
-> management panel, a Python orchestrator agent with GitOps
-> reconciliation, a Typer-based `ipilot` CLI, and optional
-> Discord and monitoring profiles.
+> Manage your own VPS and container fleet — deployments, monitoring,
+> backups and remediation — without a heavyweight PaaS.
 
-Infra Pilot manages your own VPS and container fleet — deployments,
-monitoring, backups, and remediation — without a heavyweight PaaS.
-It is an internal operations tool, not a public hosting platform.
+## What problem does this solve?
+
+Running a few VPS and dozens of containers usually means SSH tabs,
+compose files scattered across machines, and no single place that
+knows what is deployed where. Infra Pilot is that place: a web panel,
+a GitOps orchestrator agent, and the `ipilot` CLI over one API.
+It is an internal operations tool for your own fleet, not a public
+hosting platform.
+
+## What you need
+
+- Docker with Compose v2
+- A Linux host (VPS or local) with ports 5173/3001/8500 free
+- Optional: Python 3.10+ for the CLI, Node 22+ for panel development
+
+## One command
+
+```bash
+docker compose up -d
+```
+
+Then open http://localhost:5173 — the panel talks to the
+orchestrator on :8500, everything else is optional profiles
+(`monitoring`, `discord`).
 
 ---
 
 ## Table of contents
 
-- [📖 About](#-about)
-- [🖼️ Screenshots](#️-screenshots)
-- [🏗️ Architecture](#️-architecture)
-- [🚀 5-minute quickstart](#-5-minute-quickstart)
-- [⚙️ Configuration](#️-configuration)
-- [💻 Usage](#-usage)
-- [🔌 API reference](#-api-reference)
-- [☁️ Deployment](#️-deployment)
-- [📊 Observability](#-observability)
-- [💾 Backup and restore](#-backup-and-restore)
-- [🔒 Security](#-security)
-- [✅ Testing and quality gates](#-testing-and-quality-gates)
-- [🗂️ Project structure](#️-project-structure)
-- [🎭 TraumaLang port](#-traumalang-port)
-- [📚 Documentation](#-documentation)
-- [🤝 Contributing](#-contributing)
-- [🆘 Support](#-support)
-- [🗺️ Roadmap](#️-roadmap)
-- [🧩 Supported tools and platforms](#-supported-tools-and-platforms)
-- [🔗 Resources](#-resources)
-- [⭐ Star history](#-star-history)
-- [📄 License](#-license)
+- [What you get](#what-you-get)
+- [Screenshots](#screenshots)
+- [Architecture](#architecture)
+- [Quickstart](#quickstart)
+- [Configuration](#configuration)
+- [Usage](#usage)
+- [API reference](#api-reference)
+- [Deployment](#deployment)
+- [Observability](#observability)
+- [Backup and restore](#backup-and-restore)
+- [Security](#security)
+- [Testing and quality gates](#testing-and-quality-gates)
+- [Project structure](#project-structure)
+- [TraumaLang port](#traumalang-port)
+- [Documentation map](#documentation-map)
+- [Contributing](#contributing)
+- [Support](#support)
+- [Roadmap](#roadmap)
+- [License](#license)
 
 ---
 
-## 📖 About
+## What you get
 
 | Capability | Where | Notes |
 | --- | --- | --- |
@@ -73,7 +89,7 @@ you already own.
 
 ---
 
-## 🖼️ Screenshots
+## Screenshots
 
 > Status: real captures from a running demo stack (panel v0.1.0,
 > captured 2026-09-28, logged in as demo admin with seeded demo data:
@@ -100,7 +116,7 @@ you already own.
 
 ---
 
-## 🏗️ Architecture
+## Architecture
 
 ```mermaid
 flowchart LR
@@ -130,7 +146,7 @@ Details: [wiki/06-Architecture](./wiki/06-Architecture.md),
 
 ---
 
-## 🚀 5-minute quickstart
+## Quickstart
 
 ### Prerequisites
 
@@ -202,7 +218,7 @@ Details: [wiki/13-Update-Flow](./wiki/13-Update-Flow.md).
 
 ---
 
-## ⚙️ Configuration
+## Configuration
 
 Copy `.env.example` to `.env`. Never commit `.env`.
 Run `bash scripts/generate-env.sh` to fill empty secrets.
@@ -225,7 +241,7 @@ Details: [wiki/03-Configuration](./wiki/03-Configuration.md),
 
 ---
 
-## 💻 Usage
+## Usage
 
 ### Panel workflow
 
@@ -272,7 +288,7 @@ tokens fail closed with `503`.
 
 ---
 
-## 🔌 API reference
+## API reference
 
 Generated contracts take precedence over prose:
 
@@ -293,7 +309,7 @@ Auth matrix: [wiki/11-Auth-Matrix](./wiki/11-Auth-Matrix.md).
 
 ---
 
-## ☁️ Deployment
+## Deployment
 
 ### Docker Compose
 
@@ -320,7 +336,7 @@ Review variables before applying to a real environment.
 
 ---
 
-## 📊 Observability
+## Observability
 
 - Orchestrator exposes `/health`, `/ready`, and `/metrics`.
 - Panel exposes `/health` and `/api/health` for Compose probes.
@@ -333,7 +349,7 @@ Runbook: [wiki/10-Troubleshooting](./wiki/10-Troubleshooting.md).
 
 ---
 
-## 💾 Backup and restore
+## Backup and restore
 
 ```bash
 bash scripts/db-backup.sh
@@ -354,7 +370,7 @@ Details: [wiki/12-Backup-Restore](./wiki/12-Backup-Restore.md).
 
 ---
 
-## 🔒 Security
+## Security
 
 Summary only. The binding policy is [SECURITY](./SECURITY.md).
 
@@ -371,7 +387,7 @@ Summary only. The binding policy is [SECURITY](./SECURITY.md).
 
 ---
 
-## ✅ Testing and quality gates
+## Testing and quality gates
 
 ```bash
 pytest tests/ -q
@@ -386,7 +402,7 @@ See [.github/workflows/ci.yml](./.github/workflows/ci.yml).
 
 ---
 
-## 🗂️ Project structure
+## Project structure
 
 ```text
 cli/                      ipilot Typer CLI
@@ -411,7 +427,7 @@ Service guides:
 
 ---
 
-## 🎭 TraumaLang port
+## TraumaLang port
 
 Selected modules exist as [TraumaLang v2.2](https://github.com/danielrosemann/TraumaLang)
 programs (`.tl`, satirical language compiling to C via `traumalang`).
@@ -421,7 +437,7 @@ still missing. Build/test status of all `.tl` files: not executed.
 
 ---
 
-## 📚 Documentation
+## Documentation map
 
 | Audience | Start here |
 | --- | --- |
@@ -433,7 +449,7 @@ still missing. Build/test status of all `.tl` files: not executed.
 
 ---
 
-## 🤝 Contributing
+## Contributing
 
 We welcome bug fixes, features, docs, and ideas.
 Please read [CONTRIBUTING](./CONTRIBUTING.md) and the
@@ -449,7 +465,7 @@ branches.
 
 ---
 
-## 🆘 Support
+## Support
 
 - Issues: use the bug report and feature request templates.
 - Docs: check [FAQ](./wiki/09-FAQ.md) and
@@ -459,7 +475,7 @@ branches.
 
 ---
 
-## 🗺️ Roadmap
+## Roadmap
 
 - [ ] Tagged `1.0` release with stability guarantees
 - [ ] Production Helm values and upgrade notes
@@ -469,37 +485,7 @@ branches.
 
 ---
 
-## 🧩 Supported tools and platforms
-
-![Docker](https://img.shields.io/badge/Docker-2496ED?style=flat-square&logo=docker&logoColor=white)
-![Python](https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white)
-![React](https://img.shields.io/badge/React-20232A?style=flat-square&logo=react&logoColor=61DAFB)
-![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white)
-![Node.js](https://img.shields.io/badge/Node.js-339933?style=flat-square&logo=nodedotjs&logoColor=white)
-![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?style=flat-square&logo=postgresql&logoColor=white)
-![Redis](https://img.shields.io/badge/Redis-DC382D?style=flat-square&logo=redis&logoColor=white)
-![Prometheus](https://img.shields.io/badge/Prometheus-E6522C?style=flat-square&logo=prometheus&logoColor=white)
-![Grafana](https://img.shields.io/badge/Grafana-F46800?style=flat-square&logo=grafana&logoColor=white)
-![Kubernetes](https://img.shields.io/badge/Kubernetes-326CE5?style=flat-square&logo=kubernetes&logoColor=white)
-![Discord](https://img.shields.io/badge/Discord-5865F2?style=flat-square&logo=discord&logoColor=white)
-![GitHub Actions](https://img.shields.io/badge/GitHub%20Actions-2088FF?style=flat-square&logo=githubactions&logoColor=white)
-
-## 🔗 Resources
-
-- [Architecture](docs/ARCHITECTURE.md) ·
-  [Operations](docs/OPERATIONS.md) · [Incidents](docs/INCIDENTS.md)
-- [Security policy](SECURITY.md) · [Contributing](CONTRIBUTING.md) ·
-  [Code of conduct](CODE_OF_CONDUCT.md)
-- [Changelog](CHANGELOG.md) · [Support](SUPPORT.md) ·
-  [Cheat sheet](cheat-sheet.md)
-- [Docker Compose docs](https://docs.docker.com/compose/) ·
-  [Helm docs](https://helm.sh/docs/)
-
-## ⭐ Star history
-
-[![Star History Chart](https://api.star-history.com/svg?repos=danielrosemann/infra-pilot&type=Date)](https://star-history.com/#danielrosemann/infra-pilot&Date)
-
-## 📄 License
+## License
 
 The current project code for which maintainer Daniel Rosemann holds the
 rights is made available under the MIT License; see [LICENSE](./LICENSE).
@@ -542,6 +528,6 @@ as an internal tool for lean VPS and game-server operations.
 Built during FISI training; maintained as a learning project with
 production-grade hygiene.
 
-## ⚡ Performance
+## Performance
 
 See [docs/PERFORMANCE.md](docs/PERFORMANCE.md) for the living performance log (one section per branch).
