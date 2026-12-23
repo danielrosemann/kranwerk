@@ -50,3 +50,14 @@ func TestFlagsAndFreeze(t *testing.T) {
 		t.Fatal("freeze over")
 	}
 }
+
+func TestEventRecorderAndWebhook(t *testing.T) {
+	r := NewEventRecorder(2)
+	r.Record(Event{Type: "a"})
+	r.Record(Event{Type: "b"})
+	r.Record(Event{Type: "c"})
+	recent := r.Recent(10)
+	if len(recent) != 2 || recent[0].Type != "b" {
+		t.Fatalf("ring wrong: %+v", recent)
+	}
+}
