@@ -100,3 +100,27 @@ func TestWebhookSignature(t *testing.T) {
 		t.Fatal("replay guard wrong")
 	}
 }
+
+func TestDeploymentAndSLO(t *testing.T) {
+	d := NewDeployment()
+	if err := d.Transition(StateHealthy); err == nil {
+		t.Fatal("pending->healthy must fail")
+	}
+	if err := d.Transition(StateDeploying); err != nil {
+		t.Fatal(err)
+	}
+	if err := d.Transition(StateHealthy); err != nil {
+		t.Fatal(err)
+	}
+	s := &SLOBudget{Target: 0.99}
+	for i := 0; i < 100; i++ {
+		s.Record(i != 0)
+	}
+	if s.Exhausted() {
+		t.Fatal("1 failure in 100 at 99% target is exactly budget, not exhausted beyond")
+	}
+	s.Record(false)
+	if !s.Exhausted() {
+		t.Fatal("budget should be exhausted")
+	}
+}
