@@ -61,3 +61,22 @@ func TestEventRecorderAndWebhook(t *testing.T) {
 		t.Fatalf("ring wrong: %+v", recent)
 	}
 }
+
+func TestCron(t *testing.T) {
+	s, err := ParseCron("30 6 * * 1-5")
+	if err != nil {
+		t.Fatal(err)
+	}
+	// 2026-12-23 is a Wednesday; next weekday 06:30 after Wed 07:00 is Thu.
+	next := s.Next(time.Date(2026, 12, 23, 7, 0, 0, 0, time.UTC))
+	if next.Day() != 24 || next.Hour() != 6 || next.Minute() != 30 {
+		t.Fatalf("wrong next: %v", next)
+	}
+	step, _ := ParseCron("*/15 * * * *")
+	if got := step.Next(time.Date(2026, 12, 23, 7, 7, 0, 0, time.UTC)); got.Minute() != 15 {
+		t.Fatalf("step wrong: %v", got)
+	}
+	if _, err := ParseCron("99 * * * *"); err == nil {
+		t.Fatal("invalid should fail")
+	}
+}
