@@ -1,5 +1,4 @@
 import { Effect } from 'effect';
-import axios from 'axios';
 import { apiClient } from '../api';
 import type {
   SetupStatus, DockerApp, UserProfile, AppConfig, Customer,
@@ -24,11 +23,11 @@ const toDomainError = (error: unknown): DomainError => {
   if (error instanceof ApiError || error instanceof AuthError || error instanceof NotFoundError || error instanceof ValidationError) {
     return error;
   }
-  if (axios.isAxiosError(error)) {
-    if (error.response?.status === 401) return new AuthError();
-    if (error.response?.status === 404) return new NotFoundError();
-    if (error.response?.status && error.response?.status >= 400) {
-      return new ApiError(error.message, error.response.status);
+  if (error instanceof Error && 'response' in error) {
+    if ((error as any).response?.status === 401) return new AuthError();
+    if ((error as any).response?.status === 404) return new NotFoundError();
+    if ((error as any).response?.status && (error as any).response?.status >= 400) {
+      return new ApiError(error.message, (error as any).response.status);
     }
     return new NetworkError(error.message, error);
   }
