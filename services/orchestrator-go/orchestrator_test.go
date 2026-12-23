@@ -1,6 +1,9 @@
 package orchestrator
 
 import (
+	"crypto/hmac"
+	"crypto/sha256"
+	"encoding/hex"
 	"testing"
 	"time"
 )
@@ -78,5 +81,22 @@ func TestCron(t *testing.T) {
 	}
 	if _, err := ParseCron("99 * * * *"); err == nil {
 		t.Fatal("invalid should fail")
+	}
+}
+
+func TestWebhookSignature(t *testing.T) {
+	body := []byte(`{"action":"push"}`)
+	mac := hmac.New(sha256.New, []byte("s3cret"))
+	mac.Write(body)
+	sig := "sha256=" + hex.EncodeToString(mac.Sum(nil))
+	if !VerifyGitHubSignature("s3cret", body, sig) {
+		t.Fatal("valid signature rejected")
+	}
+	if VerifyGitHubSignature("", body, sig) || VerifyGitHubSignature("s3cret", body, "sha256=bad") {
+		t.Fatal("invalid accepted")
+	}
+	g := NewReplayGuard(10)
+	if !g.Check(sig) || g.Check(sig) {
+		t.Fatal("replay guard wrong")
 	}
 }
