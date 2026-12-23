@@ -3,8 +3,38 @@
  * Provides typed methods for all REST endpoints.
  */
 
-import axios from 'axios';
-import type { AxiosInstance, AxiosRequestConfig } from 'axios';
+
+// Minimal fetch client with the axios-shaped surface this file used:
+// get/post/put/patch/delete returning { data }, errors carrying .response.
+type RequestConfig = { params?: Record<string, unknown>; headers?: Record<string, string> };
+type ApiResponse<T = any> = { data: T; status: number; statusText: string; headers: Record<string, string>; config: RequestConfig };
+class HttpClient {
+  defaults = { headers: { common: {} as Record<string, string> } };
+  interceptors = { response: { use: (_ok: unknown, _err: unknown) => {} } };
+  constructor(private baseURL: string) {}
+  private async request<T>(method: string, url: string, body?: unknown, config?: RequestConfig): Promise<ApiResponse<T>> {
+    const qs = config?.params ? '?' + new URLSearchParams(Object.entries(config.params).filter(([, v]) => v !== undefined && v !== null).map(([k, v]) => [k, String(v)])) : '';
+    const res = await fetch(this.baseURL + url + qs, {
+      method,
+      headers: { 'Content-Type': 'application/json', ...this.defaults.headers.common, ...config?.headers },
+      body: body === undefined ? undefined : JSON.stringify(body),
+    });
+    const text = await res.text();
+    let data: any = text;
+    try { data = text ? JSON.parse(text) : null; } catch { /* plain text */ }
+    if (!res.ok) {
+      const err = new Error(data?.error || `Request failed with status ${res.status}`) as Error & { response: unknown };
+      err.response = { data, status: res.status, statusText: res.statusText };
+      throw err;
+    }
+    return { data, status: res.status, statusText: res.statusText, headers: {}, config: config ?? {} };
+  }
+  get<T = any>(url: string, config?: RequestConfig) { return this.request<T>('GET', url, undefined, config); }
+  post<T = any>(url: string, body?: unknown, config?: RequestConfig) { return this.request<T>('POST', url, body, config); }
+  put<T = any>(url: string, body?: unknown, config?: RequestConfig) { return this.request<T>('PUT', url, body, config); }
+  patch<T = any>(url: string, body?: unknown, config?: RequestConfig) { return this.request<T>('PATCH', url, body, config); }
+  delete<T = any>(url: string, config?: RequestConfig) { return this.request<T>('DELETE', url, undefined, config); }
+}
 import type { DockerApp, SetupStatus, UserProfile, AppConfig, Customer, ServerPreset, ServerMetric, AccessLog, ConfigVersion, MaintenanceWindow, BackupJob, BackupStatusEntry, BackupArtifactsResponse, AlertConfig, AlertHistoryEntry, HealthCheck, ScheduledTask, GitDeployment, Database, BillingInfo, Transaction, BillingRates, CostEstimate, Modpack, ModpackInstallation, ServerCloneRequest, ServerRoleAssignment, ServerSnapshot, AutopilotRecommendation, ServerWorkspace, ServerBillingLedger } from './types.ts';
 import type { CreatureView } from '../components/FleetPet';
 
@@ -19,23 +49,18 @@ const GET_CACHE_MAX_ENTRIES = 200;
 export type { APIClient };
 
 /**
- * API client that wraps axios and provides typed methods for all endpoints.
+ * API client that wraps fetch and provides typed methods for all endpoints.
  * Manages JWT token lifecycle and request configuration.
  */
 class APIClient {
-  private api: AxiosInstance;
+  private api: HttpClient;
   private token: string | null = null;
   private getCache = new Map<string, { at: number; data: any }>();
   private getInflight = new Map<string, { generation: number; promise: Promise<any> }>();
   private getCacheGeneration = 0;
 
   constructor() {
-    this.api = axios.create({
-      baseURL: API_URL,
-      headers: {
-        'Content-Type': 'application/json',
-      },
-    });
+    this.api = new HttpClient(API_URL);
     // Pick up a persisted session synchronously so the first requests fired
     // by deep-linked routes already carry auth. Without this, pages mounted
     // before the setup-status roundtrip fetch without a token (401) and
@@ -63,13 +88,13 @@ class APIClient {
   }
 
   /**
-   * Wrap axios GET with dedup + short-TTL cache + hidden-tab serving.
+   * Wrap fetch GET with dedup + short-TTL cache + hidden-tab serving.
    * Concurrent identical requests share one promise; while the tab is
    * hidden no network fires at all (last response is served instead).
    */
   private installGetCache() {
     const rawGet = this.api.get.bind(this.api);
-    this.api.get = (async (url: string, config?: AxiosRequestConfig) => {
+    this.api.get = (async (url: string, config?: RequestConfig) => {
       const key = `${url}|${JSON.stringify(config?.params ?? null)}`;
       const generation = this.getCacheGeneration;
       const hit = this.getCache.get(key);
