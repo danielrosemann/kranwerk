@@ -1,8 +1,7 @@
 const { Client, GatewayIntentBits, Partials, EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle } = require('discord.js');
-const dotenv = require('dotenv');
 const http = require('http');
 
-dotenv.config();
+try { process.loadEnvFile(); } catch {}
 
 const pterodactyl = require('./modules/pterodactyl');
 const featureFlags = require('./feature-flags');

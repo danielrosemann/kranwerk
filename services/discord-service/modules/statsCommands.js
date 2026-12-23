@@ -5,7 +5,7 @@
 const { SlashCommandBuilder } = require('@discordjs/builders');
 const { EmbedBuilder } = require('discord.js');
 const { Pool } = require('pg');
-require('dotenv').config();
+try { process.loadEnvFile(); } catch {}
 
 /** @constant {number} */
 const LEADERBOARD_LIMIT = 10;

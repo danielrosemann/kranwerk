@@ -3,7 +3,7 @@
  * Sends events and notifications to the external integration service.
  */
 
-const axios = require('axios');
+const axios = require('./http');
 
 /** @constant {string} */
 const INTEGRATION_SERVICE_URL = process.env.INTEGRATION_SERVICE_URL || 'http://localhost:9000';

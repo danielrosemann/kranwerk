@@ -1,4 +1,4 @@
-const axios = require('axios');
+const axios = require('../http');
 
 const PTERODACTYL_API_URL = process.env.PTERODACTYL_API_URL;
 const PTERODACTYL_API_KEY = process.env.PTERODACTYL_API_KEY;
