@@ -31,9 +31,13 @@ hosting platform.
 docker compose up -d
 ```
 
-Then open http://localhost:5173 — the panel talks to the
-orchestrator on :8500, everything else is optional profiles
-(`monitoring`, `discord`).
+Then open http://localhost:5173. First open shows a setup wizard
+(name, email, password) that creates your first admin; after that
+it is a normal login. The panel talks to the orchestrator on
+:8500, everything else is optional profiles (`monitoring`,
+`discord`). Want the demo fleet from the screenshot? After login,
+use **Seed Demo** on the Customers page (`POST /api/seed-demo`) —
+without it the panel starts empty.
 
 **What actually runs today:** panel, panel API, Python orchestrator and `ipilot` CLI are wired together. The Go sidecar (`services/orchestrator-go`) is tested cores with an HTTP API, not yet the production orchestrator. Billing providers (Stripe/PayPal/manual) are implemented but not live-tested with real accounts. Nothing here is hosted for you — you run it on your own server.
 
