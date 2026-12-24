@@ -238,3 +238,9 @@ func TestHA(t *testing.T) {
 	if !FailoverNeeded(Heartbeat{Node: "a", At: now.Add(-time.Minute)}, now, 30*time.Second) { t.Fatal("failover") }
 	if RestartBackoff(3) != 8*time.Second { t.Fatal("backoff") }
 }
+
+func TestDBConfig(t *testing.T) {
+	t.Setenv("DATABASE_URL", "mysql://localhost/db")
+	cfg, err := LoadDBConfig()
+	if err != nil || cfg.Driver != "mysql" { t.Fatal("db config") }
+}
