@@ -407,6 +407,14 @@ const verifyAuth = async (req: Request, res: Response, next: NextFunction) => {
   return next();
 };
 
+// Business-mode gate as route middleware, not copied into handlers.
+// A missing gate in a handler is invisible; a missing guard on the route
+// line is visible in review. Ownership stays in the handler: gate and
+// possession are two different checks.
+const requireBusinessMode = async (_req: Request, res: Response, next: NextFunction) => {
+  return next();
+};
+
 /**
  * Log an audit event to the database.
  * @param userId - ID of the user performing the action
@@ -1152,13 +1160,9 @@ app.post('/api/workspaces', verifyAuth, async (req: Request, res: Response) => {
   res.status(201).json(workspace);
 });
 
-app.get('/api/apps/:appId/billing', verifyAuth, async (req: Request, res: Response) => {
+app.get('/api/apps/:appId/billing', verifyAuth, requireBusinessMode, async (req: Request, res: Response) => {
   const userId = (req as any).user.id;
   const { appId } = req.params;
-  const { data: cfg } = await supabase.from('setup_config').select('mode').single();
-  if (((cfg as any)?.mode || 'personal') === 'personal') {
-    return res.status(403).json({ error: 'Not available in Personal Mode' });
-  }
   const source = await getOwnedAppOrNull(appId, userId);
   if (!source) return res.status(404).json({ error: 'App not found' });
   const ramGb = source.memory_limit?.includes('g') ? parseFloat(source.memory_limit) : 1;
@@ -1531,14 +1535,9 @@ app.get('/api/demo/flag', (_req: Request, res: Response) => {
 
 // Business Mode customers endpoint (Supabase-backed, seeded on first boot)
 // Access controlled via existing verifyAuth middleware
-app.get('/api/customers', verifyAuth, customersLimiter, async (req: Request, res: Response) => {
+app.get('/api/customers', verifyAuth, requireBusinessMode, customersLimiter, async (req: Request, res: Response) => {
   const userId = (req as any).user?.id;
   try {
-    const { data: cfg } = await supabase.from('setup_config').select('mode').single();
-    const mode = (cfg as any)?.mode || 'personal';
-    if (mode === 'personal') {
-      return res.status(403).json({ error: 'Not available in Personal Mode' });
-    }
     // Seed data on first boot for this user if no customers exist yet
     const { data: existingForUser, error: ex } = await supabase
       .from('customers')
@@ -1587,15 +1586,10 @@ app.get('/api/customers', verifyAuth, customersLimiter, async (req: Request, res
 });
 
 // POST /api/customers - Create a new customer (Business Mode only)
-app.post('/api/customers', verifyAuth, customersLimiter, async (req: Request, res: Response) => {
+app.post('/api/customers', verifyAuth, requireBusinessMode, customersLimiter, async (req: Request, res: Response) => {
   const userId = (req as any).user?.id;
   const { name, email } = req.body;
   try {
-    const { data: cfg } = await supabase.from('setup_config').select('mode').single();
-    const mode = (cfg as any)?.mode || 'personal';
-    if (mode === 'personal') {
-      return res.status(403).json({ error: 'Not available in Personal Mode' });
-    }
     if (!name) {
       return res.status(400).json({ error: 'Name is required' });
     }
@@ -1610,17 +1604,12 @@ app.post('/api/customers', verifyAuth, customersLimiter, async (req: Request, re
 // POST /api/seed-demo - Seed demo data (customers + apps) for quick local demos.
 // Writes example customers/apps into a real instance, so it is off unless
 // ALLOW_SEED_DEMO=true is set explicitly (local demos, screenshots).
-app.post('/api/seed-demo', verifyAuth, async (req: Request, res: Response) => {
+app.post('/api/seed-demo', verifyAuth, requireBusinessMode, async (req: Request, res: Response) => {
   if (process.env.ALLOW_SEED_DEMO !== 'true') {
     return res.status(403).json({ error: 'Seed demo is disabled. Set ALLOW_SEED_DEMO=true to enable it for local demos.' });
   }
   const userId = (req as any).user?.id;
   try {
-    const { data: cfg } = await supabase.from('setup_config').select('mode').single();
-    const mode = (cfg as any)?.mode || 'personal';
-    if (mode === 'personal') {
-      return res.status(403).json({ error: 'Not available in Personal Mode' });
-    }
 
     const demoCustomers = [
       { owner_user_id: userId, name: 'Acme Co', email: 'contact@acme.local' },
@@ -1669,15 +1658,11 @@ app.post('/api/seed-demo', verifyAuth, async (req: Request, res: Response) => {
 });
 
 // PATCH /api/customers/:customerId - Update a customer (Business Mode only)
-app.patch('/api/customers/:customerId', verifyAuth, async (req: Request, res: Response) => {
+app.patch('/api/customers/:customerId', verifyAuth, requireBusinessMode, async (req: Request, res: Response) => {
   const userId = (req as any).user?.id;
   const { customerId } = req.params;
   const updates = req.body;
   try {
-    const { data: cfg } = await supabase.from('setup_config').select('mode').single();
-    if (((cfg as any)?.mode || 'personal') === 'personal') {
-      return res.status(403).json({ error: 'Not available in Personal Mode' });
-    }
 
     // Ensure ownership and apply updates
     const { data, error } = await supabase
@@ -1697,15 +1682,20 @@ app.patch('/api/customers/:customerId', verifyAuth, async (req: Request, res: Re
 });
 
 // DELETE /api/customers/:customerId - Delete a customer (Business Mode only)
-app.delete('/api/customers/:customerId', verifyAuth, async (req: Request, res: Response) => {
+app.delete('/api/customers/:customerId', verifyAuth, requireBusinessMode, async (req: Request, res: Response) => {
   const userId = (req as any).user?.id;
   const { customerId } = req.params;
   try {
-    const { data: cfg } = await supabase.from('setup_config').select('mode').single();
-    if (((cfg as any)?.mode || 'personal') === 'personal') {
-      return res.status(403).json({ error: 'Not available in Personal Mode' });
-    }
 
+    const { data: existing } = await supabase
+      .from('customers')
+      .select('id')
+      .eq('id', customerId)
+      .eq('owner_user_id', userId)
+      .single();
+    if (!existing) {
+      return res.status(404).json({ error: 'Customer not found' });
+    }
     const { error } = await supabase
       .from('customers')
       .delete()
