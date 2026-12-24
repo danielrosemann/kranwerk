@@ -1,13 +1,14 @@
 # Infra Pilot
 
 [![CI](https://github.com/danielrosemann/infra-pilot/actions/workflows/ci.yml/badge.svg)](https://github.com/danielrosemann/infra-pilot/actions/workflows/ci.yml)
-[![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue)](https://www.python.org)
-[![Node 22+](https://img.shields.io/badge/node-22%2B-green)](https://nodejs.org)
 [![Docker](https://img.shields.io/badge/docker-compose-blue)](./docker-compose.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](./LICENSE)
 
 > Manage your own VPS and container fleet — deployments, monitoring,
 > backups and remediation — without a heavyweight PaaS.
+
+![Infra Pilot dashboard](./docs/screenshots/01-dashboard.png)
+*Demo data, demo fleet — screenshot from a seeded demo stack, not a production fleet.*
 
 ## What problem does this solve?
 
@@ -21,7 +22,7 @@ hosting platform.
 ## What you need
 
 - Docker with Compose v2
-- A Linux host (VPS or local) with ports 5173/3001/8500 free
+- A Linux host (VPS or local) with ports free: 5173 panel UI, 3001 panel API, 8500 orchestrator
 - Optional: Python 3.10+ for the CLI, Node 22+ for panel development
 
 ## One command
@@ -30,35 +31,15 @@ hosting platform.
 docker compose up -d
 ```
 
-Then open http://localhost:5173 — the panel talks to the
-orchestrator on :8500, everything else is optional profiles
-(`monitoring`, `discord`).
+Then open http://localhost:5173. First open shows a setup wizard
+(name, email, password) that creates your first admin; after that
+it is a normal login. The panel talks to the orchestrator on
+:8500, everything else is optional profiles (`monitoring`,
+`discord`). Want the demo fleet from the screenshot? After login,
+use **Seed Demo** on the Customers page (`POST /api/seed-demo`) —
+without it the panel starts empty.
 
----
-
-## Table of contents
-
-- [What you get](#what-you-get)
-- [Screenshots](#screenshots)
-- [Architecture](#architecture)
-- [Quickstart](#quickstart)
-- [Configuration](#configuration)
-- [Usage](#usage)
-- [API reference](#api-reference)
-- [Deployment](#deployment)
-- [Observability](#observability)
-- [Backup and restore](#backup-and-restore)
-- [Security](#security)
-- [Testing and quality gates](#testing-and-quality-gates)
-- [Project structure](#project-structure)
-- [TraumaLang port](#traumalang-port)
-- [Documentation map](#documentation-map)
-- [Contributing](#contributing)
-- [Support](#support)
-- [Roadmap](#roadmap)
-- [License](#license)
-
----
+**What actually runs today:** panel, panel API, Python orchestrator and `ipilot` CLI are wired together. The Go sidecar (`services/orchestrator-go`) is tested cores with an HTTP API, not yet the production orchestrator. Billing providers (Stripe/PayPal/manual) are implemented but not live-tested with real accounts. Nothing here is hosted for you — you run it on your own server.
 
 ## What you get
 
@@ -531,3 +512,30 @@ production-grade hygiene.
 ## Performance
 
 See [docs/PERFORMANCE.md](docs/PERFORMANCE.md) for the living performance log (one section per branch).
+
+---
+
+## Table of contents
+
+- [What you get](#what-you-get)
+- [Screenshots](#screenshots)
+- [Architecture](#architecture)
+- [Quickstart](#quickstart)
+- [Configuration](#configuration)
+- [Usage](#usage)
+- [API reference](#api-reference)
+- [Deployment](#deployment)
+- [Observability](#observability)
+- [Backup and restore](#backup-and-restore)
+- [Security](#security)
+- [Testing and quality gates](#testing-and-quality-gates)
+- [Project structure](#project-structure)
+- [TraumaLang port](#traumalang-port)
+- [Documentation map](#documentation-map)
+- [Contributing](#contributing)
+- [Support](#support)
+- [Roadmap](#roadmap)
+- [License](#license)
+
+---
+
