@@ -1155,6 +1155,10 @@ app.post('/api/workspaces', verifyAuth, async (req: Request, res: Response) => {
 app.get('/api/apps/:appId/billing', verifyAuth, async (req: Request, res: Response) => {
   const userId = (req as any).user.id;
   const { appId } = req.params;
+  const { data: cfg } = await supabase.from('setup_config').select('mode').single();
+  if (((cfg as any)?.mode || 'personal') === 'personal') {
+    return res.status(403).json({ error: 'Not available in Personal Mode' });
+  }
   const source = await getOwnedAppOrNull(appId, userId);
   if (!source) return res.status(404).json({ error: 'App not found' });
   const ramGb = source.memory_limit?.includes('g') ? parseFloat(source.memory_limit) : 1;
@@ -1670,6 +1674,11 @@ app.patch('/api/customers/:customerId', verifyAuth, async (req: Request, res: Re
   const { customerId } = req.params;
   const updates = req.body;
   try {
+    const { data: cfg } = await supabase.from('setup_config').select('mode').single();
+    if (((cfg as any)?.mode || 'personal') === 'personal') {
+      return res.status(403).json({ error: 'Not available in Personal Mode' });
+    }
+
     // Ensure ownership and apply updates
     const { data, error } = await supabase
       .from('customers')
@@ -1692,6 +1701,11 @@ app.delete('/api/customers/:customerId', verifyAuth, async (req: Request, res: R
   const userId = (req as any).user?.id;
   const { customerId } = req.params;
   try {
+    const { data: cfg } = await supabase.from('setup_config').select('mode').single();
+    if (((cfg as any)?.mode || 'personal') === 'personal') {
+      return res.status(403).json({ error: 'Not available in Personal Mode' });
+    }
+
     const { error } = await supabase
       .from('customers')
       .delete()
