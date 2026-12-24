@@ -217,3 +217,12 @@ func TestWildFinal(t *testing.T) {
 	if Finale(100) != "quantum-finale" { t.Fatal("finale") }
 	if !GhostExec("ls") || GhostExec("rm -rf /") { t.Fatal("ghost") }
 }
+
+func TestHardening(t *testing.T) {
+	if DockerProxyAllowed("GET", "/containers/abc/exec") { t.Fatal("exec denied") }
+	if !DockerProxyAllowed("GET", "/containers/json") { t.Fatal("list allowed") }
+	if DockerProxyAllowed("DELETE", "/containers/abc") { t.Fatal("delete denied") }
+	if TenantGuard("") { t.Fatal("tenant required") }
+	if DBDriver("postgres://x") != "postgres" { t.Fatal("db driver") }
+	if Leader([]string{"a", "b"}, map[string]bool{"b": true}) != "b" { t.Fatal("leader") }
+}
