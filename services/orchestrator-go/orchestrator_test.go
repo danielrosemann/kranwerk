@@ -193,3 +193,9 @@ func TestWildBatch4(t *testing.T) {
 	if SaturnLoadBalancer([]int{5, 2, 9}) != 1 { t.Fatal("lb") }
 	if len(ZombieProcesses(map[int]string{1: "Z", 2: "R"})) != 1 { t.Fatal("zombie") }
 }
+
+func TestWildBatch5(t *testing.T) {
+	if AuraRBAC(95) != "admin" { t.Fatal("aura") }
+	if len(DominoCascade(map[string][]string{"a": {"b"}, "b": {"c"}}, "a")) != 2 { t.Fatal("domino") }
+	if TransporterDeploy(true, false) != "stay" { t.Fatal("transporter") }
+}
