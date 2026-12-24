@@ -20,6 +20,7 @@ describe('management-panel API integration contract', () => {
 
   beforeEach(() => {
     process.env.VITE_DEMO_FEATURE_ENABLED = 'true';
+    process.env.ALLOW_SEED_DEMO = 'true';
     db = {
       setup_config: [{ id: 'setup', initialized: true, mode: 'business' }],
       docker_apps: [
@@ -27,7 +28,10 @@ describe('management-panel API integration contract', () => {
         { id: 'other-app', user_id: 'user-2', name: 'Other', image: 'redis', status: 'stopped' },
       ],
       app_logs: [{ id: 'log-1', app_id: 'owned-app', message: 'started' }],
-      customers: [{ id: 'customer-1', owner_user_id: 'user-1', name: 'Acme Co' }],
+      customers: [
+        { id: 'customer-1', owner_user_id: 'user-1', name: 'Acme Co' },
+        { id: 'customer-2', owner_user_id: 'user-2', name: 'Globex Corp' },
+      ],
       user_profiles: [{ id: 'user-1', display_name: 'Test User', role: 'admin' }],
     };
     setSupabaseClientForTests(makeSupabase(db));
@@ -101,5 +105,38 @@ describe('management-panel API integration contract', () => {
 
     const demoAppsForUser = db.docker_apps.filter((row) => row.user_id === 'user-1' && ['demo-app', 'monitor'].includes(row.name));
     assert.equal(demoAppsForUser.length, 2);
+  });
+
+  it('blocks every business route in personal mode (403 per route)', async () => {
+    db.setup_config[0].mode = 'personal';
+    const routes: Array<[string, string, any?]> = [
+      ['GET', '/api/customers'],
+      ['POST', '/api/customers', { name: 'X' }],
+      ['PATCH', '/api/customers/customer-1', { name: 'Y' }],
+      ['DELETE', '/api/customers/customer-1'],
+      ['POST', '/api/seed-demo'],
+      ['GET', '/api/apps/owned-app/billing'],
+    ];
+    for (const [method, path, body] of routes) {
+      const response = await request(server, method, path, body, 'token');
+      assert.equal(response.status, 403, `${method} ${path} must 403 in personal mode`);
+    }
+  });
+
+  it('never serves another user\'s customer or app by id', async () => {
+    // user-1 asks for user-2's ids: ownership must answer 404, never 200.
+    let response = await request(server, 'PATCH', '/api/customers/customer-2', { name: 'Hijack' }, 'token');
+    assert.equal(response.status, 404);
+    assert.equal(db.customers.find((c: Row) => c.id === 'customer-2')?.name, 'Globex Corp');
+
+    response = await request(server, 'DELETE', '/api/customers/customer-2', undefined, 'token');
+    assert.equal(response.status, 404);
+    assert.ok(db.customers.some((c: Row) => c.id === 'customer-2'), 'foreign customer must still exist');
+
+    response = await request(server, 'GET', '/api/apps/other-app', undefined, 'token');
+    assert.equal(response.status, 404);
+
+    response = await request(server, 'GET', '/api/apps/other-app/billing', undefined, 'token');
+    assert.equal(response.status, 404);
   });
 });
