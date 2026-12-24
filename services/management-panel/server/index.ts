@@ -1,9 +1,6 @@
 import express from 'express';
 import type { Request, Response, NextFunction } from 'express';
-import cors from 'cors';
-import axios from 'axios';
 import { createClient } from '@supabase/supabase-js';
-import dotenv from 'dotenv';
 import http from 'http';
 import { fileURLToPath } from 'url';
 import { dirname } from 'path';
@@ -93,7 +90,7 @@ import { executeGraphQL } from './graphql.ts';
 import { annotateResources, parseBlamePorcelain, resourceSpans } from './git-blame.ts';
 // plugin-registry and change-approval-engine moved to experimental
 
-dotenv.config({ path: '.env.local' });
+try { process.loadEnvFile('.env.local'); } catch { /* no .env.local: defaults apply */ }
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const app = express();
@@ -327,7 +324,20 @@ const corsOrigins = (process.env.CORS_ORIGINS || 'http://localhost:5173,http://l
   .split(',')
   .map((o) => o.trim())
   .filter(Boolean);
-app.use(cors({ origin: corsOrigins, credentials: true }));
+app.use((req, res, next) => {
+  const origin = req.headers.origin;
+  if (origin && corsOrigins.includes(origin)) {
+    res.setHeader('Access-Control-Allow-Origin', origin);
+    res.setHeader('Access-Control-Allow-Credentials', 'true');
+    res.setHeader('Vary', 'Origin');
+  }
+  if (req.method === 'OPTIONS') {
+    res.setHeader('Access-Control-Allow-Methods', 'GET,POST,PATCH,PUT,DELETE,OPTIONS');
+    res.setHeader('Access-Control-Allow-Headers', 'Authorization,Content-Type');
+    return res.sendStatus(204);
+  }
+  return next();
+});
 // Bound JSON bodies to contain memory-DoS via large payloads.
 app.use(express.json({ limit: '100kb' }));
 app.use('/api', globalApiLimiter);
@@ -1109,15 +1119,36 @@ app.get('/api/apps/:appId/autopilot', verifyAuth, async (req: Request, res: Resp
   ]);
 });
 
+
+// Minimal fetch helper for orchestrator/webhook calls.
+async function httpJson(method: string, url: string, body?: any, headers: Record<string, string> = {}, timeoutMs = 10000): Promise<{ status: number; data: any }> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const response = await fetch(url, {
+      method,
+      headers: { ...(body !== undefined ? { 'content-type': 'application/json' } : {}), ...headers },
+      body: body !== undefined ? JSON.stringify(body) : undefined,
+      signal: controller.signal,
+    });
+    const data = await response.json().catch(() => null);
+    if (!response.ok) {
+      const err: any = new Error(`HTTP ${response.status}`);
+      err.response = { status: response.status, data };
+      throw err;
+    }
+    return { status: response.status, data };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 // Living Fleet proxy: the browser never talks to the orchestrator directly.
 // Disabled (404) unless ORCHESTRATOR_API_TOKEN is set, mirroring deployment forwarding.
 app.get('/api/fleet/creatures', verifyAuth, async (_req: Request, res: Response) => {
   if (!ORCHESTRATOR_API_TOKEN) return res.status(404).json({ error: 'Living fleet disabled' });
   try {
-    const resp = await axios.get(`${ORCHESTRATOR_URL}/api/v1/fleet/creatures`, {
-      headers: { Authorization: `Bearer ${ORCHESTRATOR_API_TOKEN}` },
-      timeout: 10000,
-    });
+    const resp = await httpJson('GET', `${ORCHESTRATOR_URL}/api/v1/fleet/creatures`, undefined, { Authorization: `Bearer ${ORCHESTRATOR_API_TOKEN}` }, 10000);
     res.json(resp.data);
   } catch (err: any) {
     res.status(502).json({ error: 'Fleet unavailable' });
@@ -1127,13 +1158,7 @@ app.get('/api/fleet/creatures', verifyAuth, async (_req: Request, res: Response)
 app.get('/api/fleet/creatures/:workloadId', verifyAuth, async (req: Request, res: Response) => {
   if (!ORCHESTRATOR_API_TOKEN) return res.status(404).json({ error: 'Living fleet disabled' });
   try {
-    const resp = await axios.get(
-      `${ORCHESTRATOR_URL}/api/v1/fleet/creatures/${encodeURIComponent(req.params.workloadId)}`,
-      {
-        headers: { Authorization: `Bearer ${ORCHESTRATOR_API_TOKEN}` },
-        timeout: 10000,
-      }
-    );
+    const resp = await httpJson('GET', `${ORCHESTRATOR_URL}/api/v1/fleet/creatures/${encodeURIComponent(req.params.workloadId)}`, undefined, { Authorization: `Bearer ${ORCHESTRATOR_API_TOKEN}` }, 10000);
     res.json(resp.data);
   } catch (err: any) {
     if (err?.response?.status === 404) return res.status(404).json({ error: 'Unknown creature' });
@@ -3085,18 +3110,11 @@ const buildManifestFromDeployment = (d: any): any => ({
 const forwardDeploymentToOrchestrator = async (deployment: any): Promise<any | null> => {
   if (!ORCHESTRATOR_API_TOKEN) return null;
   try {
-    const resp = await axios.post(
-      `${ORCHESTRATOR_URL}/api/v1/deployments`,
-      {
+    const resp = await httpJson('POST', `${ORCHESTRATOR_URL}/api/v1/deployments`, {
         manifest: buildManifestFromDeployment(deployment),
         dry_run: !!deployment.dryRun,
         as_platform_admin: true,
-      },
-      {
-        headers: { Authorization: `Bearer ${ORCHESTRATOR_API_TOKEN}` },
-        timeout: 30000,
-      }
-    );
+      }, { Authorization: `Bearer ${ORCHESTRATOR_API_TOKEN}` }, 30000);
     return resp.data;
   } catch (err: any) {
     console.error('Orchestrator deployment forward failed:', err?.message || err);
@@ -4169,7 +4187,7 @@ app.post('/api/webhooks/:id/test', verifyAuth, async (req: Request, res: Respons
   if (!webhook) return res.status(404).json({ error: 'Webhook not found' });
   try {
     const payload = { event: req.body.event || 'test', timestamp: new Date().toISOString(), webhook_id: webhook.id };
-    const response = await axios.post(webhook.url, payload, { headers: webhook.secret ? { 'X-Webhook-Secret': webhook.secret } : {} });
+    const response = await httpJson('POST', webhook.url, payload, webhook.secret ? { 'X-Webhook-Secret': webhook.secret } : {});
     await supabase.from('webhook_logs').insert({ webhook_id: webhook.id, event: 'test', status: 'success', response_code: response.status, response_body: JSON.stringify(response.data) });
     res.json({ status: 'sent', response_code: response.status });
   } catch (err: any) {
