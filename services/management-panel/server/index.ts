@@ -412,6 +412,11 @@ const verifyAuth = async (req: Request, res: Response, next: NextFunction) => {
 // line is visible in review. Ownership stays in the handler: gate and
 // possession are two different checks.
 const requireBusinessMode = async (_req: Request, res: Response, next: NextFunction) => {
+  const { data: cfg } = await supabase.from('setup_config').select('mode').single();
+  const mode = (cfg as any)?.mode || 'personal';
+  if (mode === 'personal') {
+    return res.status(403).json({ error: 'Not available in Personal Mode' });
+  }
   return next();
 };
 
