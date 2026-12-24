@@ -87,3 +87,24 @@ def test_every_documented_route_is_registered(app, spec):
         "paths documented in api_docs/openapi.yaml are not registered in "
         f"webhook_server.build_webhook_app: {sorted(unregistered)}"
     )
+
+
+def test_planned_routes_are_not_registered(app, spec):
+    """x-planned-paths documents intent, not live endpoints.
+
+    A planned route must stay unregistered (404 in production) until it
+    is implemented and moved into paths. If this fails, the route was
+    built: move it from x-planned-paths to paths in the same PR.
+    """
+    planned = {
+        (method.upper(), path)
+        for path, methods in spec.get("x-planned-paths", {}).items()
+        for method in methods
+        if method.lower() in ("get", "post", "put", "patch", "delete", "head")
+    }
+    registered = _route_table(app)
+    now_live = planned & registered
+    assert not now_live, (
+        "planned routes are now registered; move them from "
+        f"x-planned-paths to paths in api_docs/openapi.yaml: {sorted(now_live)}"
+    )
