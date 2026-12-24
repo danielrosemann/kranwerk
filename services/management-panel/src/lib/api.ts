@@ -11,7 +11,8 @@ type ApiResponse<T = any> = { data: T; status: number; statusText: string; heade
 class HttpClient {
   defaults = { headers: { common: {} as Record<string, string> } };
   interceptors = { response: { use: (_ok: unknown, _err: unknown) => {} } };
-  constructor(private baseURL: string) {}
+  private baseURL: string;
+  constructor(baseURL: string) { this.baseURL = baseURL; }
   private async request<T>(method: string, url: string, body?: unknown, config?: RequestConfig): Promise<ApiResponse<T>> {
     const qs = config?.params ? '?' + new URLSearchParams(Object.entries(config.params).filter(([, v]) => v !== undefined && v !== null).map(([k, v]) => [k, String(v)])) : '';
     const res = await fetch(this.baseURL + url + qs, {
