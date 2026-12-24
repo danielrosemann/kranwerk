@@ -211,3 +211,9 @@ func TestWildBatch7(t *testing.T) {
 	if JupiterVolume(2000) != "jupiter" { t.Fatal("volume") }
 	if !UfoWebhook("UFO spotted") { t.Fatal("ufo") }
 }
+
+func TestWildFinal(t *testing.T) {
+	if ChakraServices(map[string]bool{"a": true, "b": false}) != 50 { t.Fatal("chakra") }
+	if Finale(100) != "quantum-finale" { t.Fatal("finale") }
+	if !GhostExec("ls") || GhostExec("rm -rf /") { t.Fatal("ghost") }
+}
