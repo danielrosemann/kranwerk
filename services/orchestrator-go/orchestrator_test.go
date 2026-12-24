@@ -124,3 +124,20 @@ func TestDeploymentAndSLO(t *testing.T) {
 		t.Fatal("budget should be exhausted")
 	}
 }
+
+func TestIncidentsPolicyRBAC(t *testing.T) {
+	s := NewIncidentStore()
+	s.Open(Incident{ID: "1", Title: "down", Severity: "high"})
+	if s.OpenCount() != 1 || !s.Close("1") || s.OpenCount() != 0 {
+		t.Fatal("incident lifecycle wrong")
+	}
+	p := Policy{Name: "deploy", Allowed: map[string]bool{"read": true}}
+	if ok, _ := p.Check("delete"); ok {
+		t.Fatal("policy should deny")
+	}
+	r := NewRBAC()
+	r.Assign("daniel", "admin")
+	if !r.HasRole("daniel", "anything") {
+		t.Fatal("admin should pass")
+	}
+}
