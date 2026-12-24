@@ -120,7 +120,7 @@ export const Customers = () => {
         eyebrow="Manage"
         actions={
           DEMO_FEATURE_ENABLED ? (
-            <button onClick={() => setSeedModalOpen(true)} className="secondary-button" title="Seed demo data">
+            <button onClick={() => setSeedModalOpen(true)} className="secondary-button" title="Inserts example customers and apps into this instance">
               Seed Demo
             </button>
           ) : undefined
