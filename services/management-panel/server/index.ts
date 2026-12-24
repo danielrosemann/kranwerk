@@ -1603,8 +1603,13 @@ app.post('/api/customers', verifyAuth, customersLimiter, async (req: Request, re
   }
 });
 
-// POST /api/seed-demo - Seed demo data (customers + apps) for quick local demos
+// POST /api/seed-demo - Seed demo data (customers + apps) for quick local demos.
+// Writes example customers/apps into a real instance, so it is off unless
+// ALLOW_SEED_DEMO=true is set explicitly (local demos, screenshots).
 app.post('/api/seed-demo', verifyAuth, async (req: Request, res: Response) => {
+  if (process.env.ALLOW_SEED_DEMO !== 'true') {
+    return res.status(403).json({ error: 'Seed demo is disabled. Set ALLOW_SEED_DEMO=true to enable it for local demos.' });
+  }
   const userId = (req as any).user?.id;
   try {
     const { data: cfg } = await supabase.from('setup_config').select('mode').single();
