@@ -52,7 +52,7 @@ func TestAllWild(t *testing.T) {
 	if LochNess(9) != "sighting" { t.Fatal("loch") }
 	if MarsFailover(9000) != "mars-region" { t.Fatal("mars") }
 	if MinecraftProvider(2) != 32 { t.Fatal("minecraft") }
-	if MoonGateAllows(time.Date(2026, 12, 24, 12, 0, 0, 0, time.UTC)) == false && MoonPhase(time.Date(2026, 12, 24, 12, 0, 0, 0, time.UTC)) > 0.1 { t.Fatal("moon gate") }
+	if MoonGateAllows(time.Date(2000, 1, 6, 18, 14, 0, 0, time.UTC)) { t.Fatal("new moon gate must block") }
 	if len(MultiverseBranches([]string{"exp/a", "main"})) != 1 { t.Fatal("multiverse") }
 	if len(PacmanCompact([]string{"a", ""})) != 1 { t.Fatal("pacman") }
 	if ParallelStaging(3) != 3 { t.Fatal("parallel") }
