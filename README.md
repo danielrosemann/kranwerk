@@ -36,8 +36,10 @@ Then open http://localhost:5173. First open shows a setup wizard
 it is a normal login. The panel talks to the orchestrator on
 :8500, everything else is optional profiles (`monitoring`,
 `discord`). Want the demo fleet from the screenshot? After login,
-use **Seed Demo** on the Customers page (`POST /api/seed-demo`) —
-without it the panel starts empty.
+set `ALLOW_SEED_DEMO=true` and use **Seed Demo** on the Customers
+page (`POST /api/seed-demo`, off by default so example customers
+never land in a real instance by accident) — without it the panel
+starts empty.
 
 **What actually runs today:** panel, panel API, Python orchestrator and `ipilot` CLI are wired together. The Go sidecar (`services/orchestrator-go`) is tested cores with an HTTP API, not yet the production orchestrator. Billing providers (Stripe/PayPal/manual) are implemented but not live-tested with real accounts. Nothing here is hosted for you — you run it on your own server.
 
