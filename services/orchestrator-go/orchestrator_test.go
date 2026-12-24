@@ -232,3 +232,9 @@ func TestTenancy(t *testing.T) {
 	if TenantCanAccess("a", "b") { t.Fatal("cross tenant") }
 	if !TenantCanAccess("a", "a") { t.Fatal("same tenant") }
 }
+
+func TestHA(t *testing.T) {
+	now := time.Now()
+	if !FailoverNeeded(Heartbeat{Node: "a", At: now.Add(-time.Minute)}, now, 30*time.Second) { t.Fatal("failover") }
+	if RestartBackoff(3) != 8*time.Second { t.Fatal("backoff") }
+}
