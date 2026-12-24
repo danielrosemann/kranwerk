@@ -19,4 +19,4 @@ Moon-phase deploy gate, horoscope routing, karma freeze, coffee queue, blame rev
 
 Example GET /wild (live-verified 2026-12-24): moon_phase 0.507, gate allows, solar hint 2.
 
-![wild endpoint](docs/wild-endpoint.svg)
+![wild endpoint illustration](docs/wild-endpoint.svg) (illustration, not a screenshot)

@@ -65,7 +65,7 @@ func main() {
 	})
 	mux.HandleFunc("GET /api/v1/ideas", func(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, map[string]any{
-			"count": 100,
+			"count": 101, // exported wild functions, counted in repo
 			"examples": map[string]any{
 				"compliance_score": orchestrator.ComplianceCheck(true, true, true),
 				"aura_role": orchestrator.AuraRBAC(95),
