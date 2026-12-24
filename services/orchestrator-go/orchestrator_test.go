@@ -205,3 +205,9 @@ func TestWildBatch6(t *testing.T) {
 	if ColdStorage(400) != "glacier" { t.Fatal("cold") }
 	if len(LightsaberTail([]string{"a","b","c"}, 2)) != 2 { t.Fatal("tail") }
 }
+
+func TestWildBatch7(t *testing.T) {
+	if QuantumSolar(6000) != "full-power" { t.Fatal("solar") }
+	if JupiterVolume(2000) != "jupiter" { t.Fatal("volume") }
+	if !UfoWebhook("UFO spotted") { t.Fatal("ufo") }
+}
