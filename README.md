@@ -1,6 +1,5 @@
 # Infra Pilot
 
-[![CI](https://github.com/danielrosemann/infra-pilot/actions/workflows/ci.yml/badge.svg)](https://github.com/danielrosemann/infra-pilot/actions/workflows/ci.yml)
 [![Docker](https://img.shields.io/badge/docker-compose-blue)](./docker-compose.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](./LICENSE)
 
