@@ -7,7 +7,11 @@ Go sidecar for infra-pilot. Stdlib first, one dependency (pgx).
 - GET /events
 - POST /webhook/github
 - GET /docker/containers
-- GET /wild - wild ideas, real cores
+- GET /api/v1/deploy/gate - moon gate + karma freeze
+- GET /api/v1/capacity/forecast - crystal capacity + solar hint
+- GET /api/v1/canary - butterfly canary percent
+- GET /api/v1/health/summary - health summary
+- GET /wild - deprecated, points to /api/v1/*
 
 ## Wild ideas
 Moon-phase deploy gate, horoscope routing, karma freeze, coffee queue, blame reviewer, meeting-cron detector, solar autoscale, tarot flags, crystal capacity, feng-shui placement, deja-vu cache, mandela drift, butterfly canary, tetris packing, force-push guardian, jabba hog killer, r2 health, kessel SLO, astrology rollback. Deterministic, tested, no stubs.

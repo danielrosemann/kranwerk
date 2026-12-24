@@ -46,18 +46,25 @@ func main() {
 		json.NewEncoder(w).Encode(containers)
 	})
 
-	mux.HandleFunc("GET /wild", func(w http.ResponseWriter, r *http.Request) {
-		now := time.Now().UTC()
+	writeJSON := func(w http.ResponseWriter, v any) {
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]any{
-			"moon_phase": orchestrator.MoonPhase(now),
-			"moon_gate_allows_deploy": orchestrator.MoonGateAllows(now),
-			"solar_scale_hint": orchestrator.SolarScaleHint(now.Hour()),
-			"karma_freeze_at_3_failures": orchestrator.KarmaFreeze(3),
-			"canary_percent_at_99": orchestrator.ButterflyCanary(0.99),
-			"tetris_bins_example": orchestrator.TetrisPacking([]int{6, 6, 4, 4}, 10),
-			"r2_health": orchestrator.R2Health(map[string]bool{"api": true}),
-		})
+		json.NewEncoder(w).Encode(v)
+	}
+	mux.HandleFunc("GET /api/v1/deploy/gate", func(w http.ResponseWriter, r *http.Request) {
+		now := time.Now().UTC()
+		writeJSON(w, map[string]any{"moon_phase": orchestrator.MoonPhase(now), "allows_deploy": orchestrator.MoonGateAllows(now), "karma_freeze": orchestrator.KarmaFreeze(3)})
+	})
+	mux.HandleFunc("GET /api/v1/capacity/forecast", func(w http.ResponseWriter, r *http.Request) {
+		writeJSON(w, map[string]any{"forecast": orchestrator.CrystalCapacity([]float64{10, 12, 14}, 3), "solar_scale_hint": orchestrator.SolarScaleHint(time.Now().Hour())})
+	})
+	mux.HandleFunc("GET /api/v1/canary", func(w http.ResponseWriter, r *http.Request) {
+		writeJSON(w, map[string]any{"canary_percent": orchestrator.ButterflyCanary(0.99)})
+	})
+	mux.HandleFunc("GET /api/v1/health/summary", func(w http.ResponseWriter, r *http.Request) {
+		writeJSON(w, map[string]any{"summary": orchestrator.R2Health(map[string]bool{"api": true})})
+	})
+	mux.HandleFunc("GET /wild", func(w http.ResponseWriter, r *http.Request) {
+		writeJSON(w, map[string]string{"deprecated": "use /api/v1/* endpoints"})
 	})
 
 	log.Printf("orchestrator-go listening on :%s", port)
