@@ -6,7 +6,7 @@
 
 // Minimal fetch client with the axios-shaped surface this file used:
 // get/post/put/patch/delete returning { data }, errors carrying .response.
-type RequestConfig = { params?: Record<string, unknown>; headers?: Record<string, string> };
+type RequestConfig = { params?: Record<string, unknown>; headers?: Record<string, string>; responseType?: 'json' | 'blob' | 'text' };
 type ApiResponse<T = any> = { data: T; status: number; statusText: string; headers: Record<string, string>; config: RequestConfig };
 class HttpClient {
   defaults = { headers: { common: {} as Record<string, string> } };
@@ -23,9 +23,16 @@ class HttpClient {
       headers: { 'Content-Type': 'application/json', ...this.defaults.headers.common, ...config?.headers },
       body: body === undefined ? undefined : JSON.stringify(body),
     });
-    const text = await res.text();
-    let data: any = text;
-    try { data = text ? JSON.parse(text) : null; } catch { /* plain text */ }
+    let data: any;
+    if (config?.responseType === 'blob') {
+      data = await res.blob();
+    } else {
+      const text = await res.text();
+      data = text;
+      if (config?.responseType !== 'text') {
+        try { data = text ? JSON.parse(text) : null; } catch { /* plain text */ }
+      }
+    }
     if (!res.ok) {
       const err = new Error(data?.error || `Request failed with status ${res.status}`) as Error & { response: unknown };
       err.response = { data, status: res.status, statusText: res.statusText };
