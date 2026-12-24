@@ -75,6 +75,14 @@ func main() {
 			},
 		})
 	})
+	mux.HandleFunc("GET /api/v1/hardening", func(w http.ResponseWriter, r *http.Request) {
+		writeJSON(w, map[string]any{
+			"docker_exec_allowed": orchestrator.DockerProxyAllowed("GET", "/containers/x/exec"),
+			"docker_list_allowed": orchestrator.DockerProxyAllowed("GET", "/containers/json"),
+			"tenant_guard_empty": orchestrator.TenantGuard(""),
+			"leader": orchestrator.Leader([]string{"node-a", "node-b"}, map[string]bool{"node-b": true}),
+		})
+	})
 	mux.HandleFunc("GET /wild", func(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, map[string]string{"deprecated": "use /api/v1/* endpoints"})
 	})
