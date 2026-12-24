@@ -199,3 +199,9 @@ func TestWildBatch5(t *testing.T) {
 	if len(DominoCascade(map[string][]string{"a": {"b"}, "b": {"c"}}, "a")) != 2 { t.Fatal("domino") }
 	if TransporterDeploy(true, false) != "stay" { t.Fatal("transporter") }
 }
+
+func TestWildBatch6(t *testing.T) {
+	if DroidPool(10, 3) != 4 { t.Fatal("droid") }
+	if ColdStorage(400) != "glacier" { t.Fatal("cold") }
+	if len(LightsaberTail([]string{"a","b","c"}, 2)) != 2 { t.Fatal("tail") }
+}
