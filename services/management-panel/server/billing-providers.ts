@@ -36,7 +36,14 @@ class StripeProvider implements BillingProvider {
     if (!res.ok) throw new Error(data?.error?.message || 'stripe checkout failed');
     return { url: data.url };
   }
-  async verifyWebhook() { return false; } // use stripe SDK signature check when enabled
+  async verifyWebhook(body: string, signature: string) {
+    const secret = process.env.STRIPE_WEBHOOK_SECRET || '';
+    if (!secret) return false;
+    const { createHmac, timingSafeEqual } = await import('node:crypto');
+    const parts = Object.fromEntries(signature.split(',').map((kv) => kv.split('=')));
+    const expected = createHmac('sha256', secret).update(`${parts.t}.${body}`).digest('hex');
+    try { return timingSafeEqual(Buffer.from(expected), Buffer.from(parts.v1 || '')); } catch { return false; }
+  }
 }
 
 class PayPalProvider implements BillingProvider {
