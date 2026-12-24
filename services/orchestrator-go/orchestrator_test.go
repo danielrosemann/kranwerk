@@ -187,3 +187,9 @@ func TestWildBatch3(t *testing.T) {
 		t.Fatal("gdpr strip")
 	}
 }
+
+func TestWildBatch4(t *testing.T) {
+	if ComplianceCheck(true, true, false) != 70 { t.Fatal("compliance") }
+	if SaturnLoadBalancer([]int{5, 2, 9}) != 1 { t.Fatal("lb") }
+	if len(ZombieProcesses(map[int]string{1: "Z", 2: "R"})) != 1 { t.Fatal("zombie") }
+}
