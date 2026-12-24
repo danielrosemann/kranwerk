@@ -1,7 +1,9 @@
 import express from 'express';
 import type { Request, Response, NextFunction } from 'express';
+import cors from 'cors';
 import axios from 'axios';
 import { createClient } from '@supabase/supabase-js';
+import dotenv from 'dotenv';
 import http from 'http';
 import { fileURLToPath } from 'url';
 import { dirname } from 'path';
@@ -91,7 +93,7 @@ import { executeGraphQL } from './graphql.ts';
 import { annotateResources, parseBlamePorcelain, resourceSpans } from './git-blame.ts';
 // plugin-registry and change-approval-engine moved to experimental
 
-try { process.loadEnvFile('.env.local'); } catch { /* optional */ }
+dotenv.config({ path: '.env.local' });
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const app = express();
@@ -325,20 +327,7 @@ const corsOrigins = (process.env.CORS_ORIGINS || 'http://localhost:5173,http://l
   .split(',')
   .map((o) => o.trim())
   .filter(Boolean);
-app.use((req, res, next) => {
-  const origin = req.headers.origin;
-  if (origin && corsOrigins.includes(origin)) {
-    res.setHeader('Access-Control-Allow-Origin', origin);
-    res.setHeader('Access-Control-Allow-Credentials', 'true');
-    res.setHeader('Vary', 'Origin');
-    if (req.method === 'OPTIONS') {
-      res.setHeader('Access-Control-Allow-Methods', 'GET,POST,PUT,PATCH,DELETE,OPTIONS');
-      res.setHeader('Access-Control-Allow-Headers', req.headers['access-control-request-headers'] || '*');
-      return res.sendStatus(204);
-    }
-  }
-  next();
-});
+app.use(cors({ origin: corsOrigins, credentials: true }));
 // Bound JSON bodies to contain memory-DoS via large payloads.
 app.use(express.json({ limit: '100kb' }));
 app.use('/api', globalApiLimiter);
@@ -1536,7 +1525,7 @@ app.get('/api/demo/flag', (_req: Request, res: Response) => {
   res.json({ enabled });
 });
 
-// Minimal Business Mode MVP: expose a placeholder endpoint for customers
+// Business Mode customers endpoint (Supabase-backed, seeded on first boot)
 // Access controlled via existing verifyAuth middleware
 app.get('/api/customers', verifyAuth, customersLimiter, async (req: Request, res: Response) => {
   const userId = (req as any).user?.id;
