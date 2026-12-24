@@ -175,3 +175,15 @@ func TestWildBatch2(t *testing.T) {
 		t.Fatal("drift")
 	}
 }
+
+func TestWildBatch3(t *testing.T) {
+	if StagingName("Feature/My_Branch") != "staging-feature-my-branch" {
+		t.Fatal("staging name")
+	}
+	if RetroSLACredit(300) != 25 {
+		t.Fatal("sla credit")
+	}
+	if len(GDPRTelepathy(map[string]string{"email": "a@b.c", "cpu": "3"})) != 1 {
+		t.Fatal("gdpr strip")
+	}
+}
