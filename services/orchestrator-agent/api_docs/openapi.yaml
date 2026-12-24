@@ -1867,6 +1867,103 @@ paths:
           description: Transporter deploy disabled
         "422":
           description: Rollback recommended
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      description: FEDERATION_API_TOKEN (constant-time compared)
+  responses:
+    Unauthorized:
+      description: Invalid or missing federation API token
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    AuthNotConfigured:
+      description: FEDERATION_API_TOKEN is required in production
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+  schemas:
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error: { type: string }
+        message: { type: string }
+    Permission:
+      type: string
+      enum:
+        - instance:create
+        - instance:read
+        - instance:update
+        - instance:delete
+        - instance:start
+        - instance:stop
+        - instance:restart
+        - snapshot:create
+        - snapshot:restore
+        - backup:create
+        - backup:restore
+        - network:create
+        - network:read
+        - network:update
+        - network:delete
+        - dns:create
+        - dns:update
+        - dns:delete
+        - billing:read
+        - billing:manage
+        - org:manage
+        - org:delete
+        - project:manage
+        - project:delete
+        - role:assign
+        - member:invite
+        - member:remove
+        - audit:read
+        - audit:export
+        - manifest:deploy
+        - manifest:read
+    Role:
+      type: object
+      required: [name]
+      properties:
+        name: { type: string }
+        description: { type: string }
+        permissions:
+          type: array
+          items: { $ref: "#/components/schemas/Permission" }
+    Organization:
+      type: object
+      required: [id, name, owner_user_id]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        owner_user_id: { type: string }
+        is_active: { type: boolean }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+    Membership:
+      type: object
+      required: [user_id, org_id, role_name]
+      properties:
+        user_id: { type: string }
+        org_id: { type: string }
+        project_id: { type: string }
+        role_name: { type: string }
+        granted_by: { type: string }
+        granted_at: { type: string, format: date-time }
+    ReconcileResult:
+      type: object
+      properties:
+        errors:
+          type: array
+          items: { type: string }
+
+x-planned-paths:
+  # Planned, not yet implemented: these routes do not exist yet and return 404.
+  # Kept here so the intent is documented without promising a live endpoint.
   /api/v1/focus-dns/status:
     get:
       tags: [FocusDns]
@@ -2005,96 +2102,3 @@ paths:
           description: Invalid JSON body
         "404":
           description: Meet notes disabled
-components:
-  securitySchemes:
-    BearerAuth:
-      type: http
-      scheme: bearer
-      description: FEDERATION_API_TOKEN (constant-time compared)
-  responses:
-    Unauthorized:
-      description: Invalid or missing federation API token
-      content:
-        application/json:
-          schema: { $ref: "#/components/schemas/Error" }
-    AuthNotConfigured:
-      description: FEDERATION_API_TOKEN is required in production
-      content:
-        application/json:
-          schema: { $ref: "#/components/schemas/Error" }
-  schemas:
-    Error:
-      type: object
-      required: [error]
-      properties:
-        error: { type: string }
-        message: { type: string }
-    Permission:
-      type: string
-      enum:
-        - instance:create
-        - instance:read
-        - instance:update
-        - instance:delete
-        - instance:start
-        - instance:stop
-        - instance:restart
-        - snapshot:create
-        - snapshot:restore
-        - backup:create
-        - backup:restore
-        - network:create
-        - network:read
-        - network:update
-        - network:delete
-        - dns:create
-        - dns:update
-        - dns:delete
-        - billing:read
-        - billing:manage
-        - org:manage
-        - org:delete
-        - project:manage
-        - project:delete
-        - role:assign
-        - member:invite
-        - member:remove
-        - audit:read
-        - audit:export
-        - manifest:deploy
-        - manifest:read
-    Role:
-      type: object
-      required: [name]
-      properties:
-        name: { type: string }
-        description: { type: string }
-        permissions:
-          type: array
-          items: { $ref: "#/components/schemas/Permission" }
-    Organization:
-      type: object
-      required: [id, name, owner_user_id]
-      properties:
-        id: { type: string }
-        name: { type: string }
-        owner_user_id: { type: string }
-        is_active: { type: boolean }
-        created_at: { type: string, format: date-time }
-        updated_at: { type: string, format: date-time }
-    Membership:
-      type: object
-      required: [user_id, org_id, role_name]
-      properties:
-        user_id: { type: string }
-        org_id: { type: string }
-        project_id: { type: string }
-        role_name: { type: string }
-        granted_by: { type: string }
-        granted_at: { type: string, format: date-time }
-    ReconcileResult:
-      type: object
-      properties:
-        errors:
-          type: array
-          items: { type: string }
