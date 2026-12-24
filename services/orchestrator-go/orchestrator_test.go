@@ -156,3 +156,22 @@ func TestWildIdeas(t *testing.T) {
 		t.Fatal("cron meeting")
 	}
 }
+
+func TestWildBatch2(t *testing.T) {
+	if TetrisPacking([]int{6, 6, 4, 4}, 10) != 2 {
+		t.Fatal("tetris")
+	}
+	if ForcePushGuardian("main", true, []string{"main"}) {
+		t.Fatal("force push guard")
+	}
+	if ButterflyCanary(0.995) != 50 || ButterflyCanary(0.5) != 0 {
+		t.Fatal("canary")
+	}
+	d := NewDejaVu(10)
+	if d.Check("x") || !d.Check("x") {
+		t.Fatal("dejavu")
+	}
+	if len(MandelaDrift(map[string]string{"a": "1"}, map[string]string{"a": "2"})) != 1 {
+		t.Fatal("drift")
+	}
+}

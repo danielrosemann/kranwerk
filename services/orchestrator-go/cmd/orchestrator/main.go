@@ -54,6 +54,9 @@ func main() {
 			"moon_gate_allows_deploy": orchestrator.MoonGateAllows(now),
 			"solar_scale_hint": orchestrator.SolarScaleHint(now.Hour()),
 			"karma_freeze_at_3_failures": orchestrator.KarmaFreeze(3),
+			"canary_percent_at_99": orchestrator.ButterflyCanary(0.99),
+			"tetris_bins_example": orchestrator.TetrisPacking([]int{6, 6, 4, 4}, 10),
+			"r2_health": orchestrator.R2Health(map[string]bool{"api": true}),
 		})
 	})
 
