@@ -63,6 +63,18 @@ func main() {
 	mux.HandleFunc("GET /api/v1/health/summary", func(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, map[string]any{"summary": orchestrator.R2Health(map[string]bool{"api": true})})
 	})
+	mux.HandleFunc("GET /api/v1/ideas", func(w http.ResponseWriter, r *http.Request) {
+		writeJSON(w, map[string]any{
+			"count": 100,
+			"examples": map[string]any{
+				"compliance_score": orchestrator.ComplianceCheck(true, true, true),
+				"aura_role": orchestrator.AuraRBAC(95),
+				"cold_storage": orchestrator.ColdStorage(400),
+				"staging_name": orchestrator.StagingName("feat/demo"),
+				"sla_credit": orchestrator.RetroSLACredit(300),
+			},
+		})
+	})
 	mux.HandleFunc("GET /wild", func(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, map[string]string{"deprecated": "use /api/v1/* endpoints"})
 	})
