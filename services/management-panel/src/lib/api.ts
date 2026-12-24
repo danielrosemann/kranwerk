@@ -14,8 +14,11 @@ class HttpClient {
   private baseURL: string;
   constructor(baseURL: string) { this.baseURL = baseURL; }
   private async request<T>(method: string, url: string, body?: unknown, config?: RequestConfig): Promise<ApiResponse<T>> {
-    const qs = config?.params ? '?' + new URLSearchParams(Object.entries(config.params).filter(([, v]) => v !== undefined && v !== null).map(([k, v]) => [k, String(v)])) : '';
-    const res = await fetch(this.baseURL + url + qs, {
+    const target = new URL(url, this.baseURL.endsWith('/') ? this.baseURL : `${this.baseURL}/`);
+    for (const [k, v] of Object.entries(config?.params ?? {})) {
+      if (v !== undefined && v !== null) target.searchParams.set(k, String(v));
+    }
+    const res = await fetch(target, {
       method,
       headers: { 'Content-Type': 'application/json', ...this.defaults.headers.common, ...config?.headers },
       body: body === undefined ? undefined : JSON.stringify(body),
