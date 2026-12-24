@@ -226,3 +226,9 @@ func TestHardening(t *testing.T) {
 	if DBDriver("postgres://x") != "postgres" { t.Fatal("db driver") }
 	if Leader([]string{"a", "b"}, map[string]bool{"b": true}) != "b" { t.Fatal("leader") }
 }
+
+func TestTenancy(t *testing.T) {
+	if _, err := TenantKey("", "x"); err == nil { t.Fatal("tenant key guard") }
+	if TenantCanAccess("a", "b") { t.Fatal("cross tenant") }
+	if !TenantCanAccess("a", "a") { t.Fatal("same tenant") }
+}
