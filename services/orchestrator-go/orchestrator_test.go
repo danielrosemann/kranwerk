@@ -141,3 +141,18 @@ func TestIncidentsPolicyRBAC(t *testing.T) {
 		t.Fatal("admin should pass")
 	}
 }
+
+func TestWildIdeas(t *testing.T) {
+	if MoonPhase(time.Now()) < 0 || MoonPhase(time.Now()) > 1 {
+		t.Fatal("moon phase range")
+	}
+	if HoroscopeRoute("api", []string{"a", "b"}, time.Now()) == "" {
+		t.Fatal("route empty")
+	}
+	if !KarmaFreeze(3) || KarmaFreeze(1) {
+		t.Fatal("karma")
+	}
+	if !CouldBeCron(2, false, true) {
+		t.Fatal("cron meeting")
+	}
+}
