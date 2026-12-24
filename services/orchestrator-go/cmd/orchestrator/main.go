@@ -7,6 +7,7 @@ import (
 	"log"
 	"net/http"
 	"os"
+	"time"
 
 	orchestrator "github.com/danielrosemann/infra-pilot/services/orchestrator-go"
 )
@@ -43,6 +44,17 @@ func main() {
 			return
 		}
 		json.NewEncoder(w).Encode(containers)
+	})
+
+	mux.HandleFunc("GET /wild", func(w http.ResponseWriter, r *http.Request) {
+		now := time.Now().UTC()
+		w.Header().Set("Content-Type", "application/json")
+		json.NewEncoder(w).Encode(map[string]any{
+			"moon_phase": orchestrator.MoonPhase(now),
+			"moon_gate_allows_deploy": orchestrator.MoonGateAllows(now),
+			"solar_scale_hint": orchestrator.SolarScaleHint(now.Hour()),
+			"karma_freeze_at_3_failures": orchestrator.KarmaFreeze(3),
+		})
 	})
 
 	log.Printf("orchestrator-go listening on :%s", port)
