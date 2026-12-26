@@ -1,4 +1,4 @@
-﻿import { Component, useEffect, useState, useCallback, useMemo } from 'react';
+import { Component, useEffect, useState, useCallback, useMemo } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router';
 import { IntlProvider } from 'react-intl';
 import { Toaster } from 'sonner';
@@ -8,6 +8,7 @@ import { getAccessToken } from './lib/auth';
 import { ConfigContext, SetupMode } from './lib/types';
 import { Setup } from './pages/Setup';
 import { Dashboard } from './pages/Dashboard';
+import Story from './pages/Story';
 import Customers from './pages/Customers';
 import { AppForm } from './pages/AppForm';
 import { AppDetail } from './pages/AppDetail';
@@ -121,7 +122,7 @@ export default function App() {
     localStorage.setItem('locale', l);
   }, []);
 
-  const direction = useMemo<'ltr' | 'rtl'>(() => (isRTL(locale) ? 'rtl' : 'ltr'), [locale]);
+  const direction = useMemo(() => isRTL(locale) ? 'rtl' : 'ltr', [locale]);
   const i18nCtx = useMemo(() => ({ locale, setLocale, direction }), [locale, setLocale, direction]);
 
   useEffect(() => {
@@ -172,6 +173,7 @@ export default function App() {
                   <Route path="*" element={<Navigate to="/setup" replace />} />
                   ) : (
                     <Route element={<MainLayout />}>
+                      <Route path="/story" element={<Story />} />
                       <Route path="/dashboard" element={<Dashboard />} />
                       <Route path="/monitoring" element={<Monitoring />} />
                       <Route path="/apps/new" element={<AppForm />} />
