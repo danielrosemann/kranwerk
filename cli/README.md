@@ -1,4 +1,4 @@
-﻿# Infra Pilot CLI (`ipilot`)
+# kranwerk CLI (`kran`)
 
 Python/Typer command-line client for the management-panel API. It defaults to `http://localhost:3001` and
 supports table or JSON-oriented output.
