@@ -1,6 +1,6 @@
 # Security Policy & Threat Model
 
-This document is the security contract for Infra Pilot. It states who can do
+This document is the security contract for kranwerk. It states who can do
 what through which interface, what the trust boundaries are, and how to report
 problems. **Pre-1.0 status: there are no tagged releases yet; treat every
 change as unreleased.**
@@ -78,8 +78,8 @@ get a fix before any other work.
 - Terraform state contains the RDS password even though it is omitted from
   outputs. The state bucket requires versioning, default SSE-S3/AES256,
   blocked public access, and restricted IAM access.
-- Production deployment reads `infra-pilot-prod-postgres-password` from
-  Secrets Manager into `infra-pilot-secrets` under `db-password` before Helm
+- Production deployment reads `kranwerk-prod-postgres-password` from
+  Secrets Manager into `kranwerk-secrets` under `db-password` before Helm
   runs with `secrets.create=false`. The deployment role needs
   `secretsmanager:GetSecretValue` on that secret, plus `kms:Decrypt` if a
   customer managed KMS key is used. Kubernetes access must permit Secret
@@ -90,7 +90,7 @@ get a fix before any other work.
   Terraform outputs, and deployment logs.
 - Compose node-exporter uses the host network namespace and listens only on
   the private Docker bridge address configured by `NODE_EXPORTER_HOST_IP`.
-  Prometheus reaches that address from `infra-pilot-net`; port 9100 is not
+  Prometheus reaches that address from `kranwerk-net`; port 9100 is not
   bound on public interfaces. This configuration targets Linux Docker hosts.
 - Helm allows panel egress and orchestrator ingress on TCP 8500 within the
   same release. When the panel's token Secret is configured, the Secret and
