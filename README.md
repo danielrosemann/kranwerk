@@ -1,4 +1,4 @@
-# Infra Pilot
+# kranwerk
 
 [![Docker](https://img.shields.io/badge/docker-compose-blue)](./docker-compose.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](./LICENSE)
@@ -6,14 +6,14 @@
 > Manage your own VPS and container fleet — deployments, monitoring,
 > backups and remediation — without a heavyweight PaaS.
 
-![Infra Pilot dashboard](./docs/screenshots/01-dashboard.png)
+![kranwerk dashboard](./docs/screenshots/01-dashboard.png)
 *Demo data, demo fleet — screenshot from a seeded demo stack, not a production fleet.*
 
 ## What problem does this solve?
 
 Running a few VPS and dozens of containers usually means SSH tabs,
 compose files scattered across machines, and no single place that
-knows what is deployed where. Infra Pilot is that place: a web panel,
+knows what is deployed where. kranwerk is that place: a web panel,
 a GitOps orchestrator agent, and the `ipilot` CLI over one API.
 It is an internal operations tool for your own fleet, not a public
 hosting platform.
@@ -66,7 +66,7 @@ Core principles:
   on every service.
 
 Non-goals: public multi-tenant hosting, abuse handling, and
-billing for third parties. Infra Pilot operates infrastructure
+billing for third parties. kranwerk operates infrastructure
 you already own.
 
 ---
@@ -141,8 +141,8 @@ Details: [wiki/06-Architecture](./wiki/06-Architecture.md),
 ### Full local stack (recommended)
 
 ```bash
-git clone https://github.com/danielrosemann/infra-pilot.git
-cd infra-pilot
+git clone https://github.com/danielrosemann/kranwerk.git
+cd kranwerk
 cp .env.example .env
 bash scripts/generate-env.sh
 docker compose up -d
@@ -505,7 +505,7 @@ Rosemann confirms that the historical `Dev Coder` identity was his
 temporary Git configuration and that he authored those commits. Git
 author metadata by itself is not proof of copyright ownership.
 
-Started as `dmh-hosting` in March 2025, evolved into `infra-pilot`
+Started as `dmh-hosting` in March 2025, evolved into `infra-pilot`, renamed `kranwerk` in December 2026
 as an internal tool for lean VPS and game-server operations.
 Built during FISI training; maintained as a learning project with
 production-grade hygiene.
