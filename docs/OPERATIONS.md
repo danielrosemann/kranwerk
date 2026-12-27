@@ -50,15 +50,15 @@ Expected: HTTP `200` from both health endpoints and
 bash scripts/db-backup.sh
 
 # Production: encrypted + offsite (cron daily 02:00 recommended)
-bash scripts/db-backup.sh --s3 s3://my-bucket/infra-pilot \
+bash scripts/db-backup.sh --s3 s3://my-bucket/kranwerk \
   --encrypt-to ops@example.com --no-plaintext
 
 # Self-hosted: borg dedup + rclone to Storage Box / NAS / MinIO (no S3)
 bash scripts/db-backup.sh --borg-repo /mnt/backup/borg \
-  --rclone-remote hetzner-box:infra-pilot
+  --rclone-remote hetzner-box:kranwerk
 
 # Restore (decrypts .gpg automatically; confirm prompt unless --yes)
-bash scripts/db-restore.sh backups/infra-pilot_<stamp>.dump --yes
+bash scripts/db-restore.sh backups/kranwerk_<stamp>.dump --yes
 ```
 
 Retention defaults: daily 7, weekly 4, monthly 6.
@@ -108,7 +108,7 @@ Details: [wiki/13-Update-Flow](../wiki/13-Update-Flow.md).
    400/413 (`MAX_BODY_BYTES`, default 256 KiB).
 4. Kubernetes: the chart deploys orchestrator + management panel with
    probes, HPA, NetworkPolicies and `existingSecret`
-   (`infra-pilot-secrets`); Terraform keeps the RDS password in Secrets
+   (`kranwerk-secrets`); Terraform keeps the RDS password in Secrets
    Manager (ARN output) and uses immutable ECR tags.
 5. Observe: Prometheus scrapes orchestrator `/metrics` (includes
    `orchestrator_auth_failures_total{outcome=...}`), postgres-exporter

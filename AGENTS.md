@@ -1,4 +1,4 @@
-# infra-pilot — Agent Guide
+# kranwerk — Agent Guide
 
 ## Arbeitsweise
 

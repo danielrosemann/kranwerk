@@ -50,7 +50,7 @@ trace every emotion back to a metric, event, or config value in the UI.
 ### 1.1 Why this exists (product framing)
 
 - Proxmox / OpenStack / Pterodactyl / Coolify / Portainer all present
-  infrastructure as inert rows and graphs. Infra Pilot's philosophy
+  infrastructure as inert rows and graphs. kranwerk's philosophy
   (see root `README.md`) is Docker-native, API-first, observable,
   operator-owned. Living Fleet turns observability into attachment:
   operators *care for* their fleet, so they patch, back up, and
@@ -69,7 +69,7 @@ trace every emotion back to a metric, event, or config value in the UI.
    DB. Consume only signals the orchestrator/panel already have
    (see §3 inventory). If a signal does not exist, the plan marks it
    OPTIONAL/future — do not fabricate it.
-3. No public multi-tenancy features. Infra Pilot is an internal ops
+3. No public multi-tenancy features. kranwerk is an internal ops
    tool (root `README.md` non-goals). Creatures are per-operator-fleet,
    not social.
 4. Not a replacement for alerts. Existing health/alert paths stay
