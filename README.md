@@ -14,7 +14,7 @@
 Running a few VPS and dozens of containers usually means SSH tabs,
 compose files scattered across machines, and no single place that
 knows what is deployed where. kranwerk is that place: a web panel,
-a GitOps orchestrator agent, and the `ipilot` CLI over one API.
+a GitOps orchestrator agent, and the `kran` CLI over one API.
 It is an internal operations tool for your own fleet, not a public
 hosting platform.
 
@@ -40,7 +40,7 @@ page (`POST /api/seed-demo`, off by default so example customers
 never land in a real instance by accident) — without it the panel
 starts empty.
 
-**What actually runs today:** panel, panel API, Python orchestrator and `ipilot` CLI are wired together. The Go sidecar (`services/orchestrator-go`) is tested cores with an HTTP API, not yet the production orchestrator. Billing providers (Stripe/PayPal/manual) are implemented but not live-tested with real accounts. Nothing here is hosted for you — you run it on your own server.
+**What actually runs today:** panel, panel API, Python orchestrator and `kran` CLI are wired together. The Go sidecar (`services/orchestrator-go`) is tested cores with an HTTP API, not yet the production orchestrator. Billing providers (Stripe/PayPal/manual) are implemented but not live-tested with real accounts. Nothing here is hosted for you — you run it on your own server.
 
 ## What you get
 
@@ -50,7 +50,7 @@ starts empty.
 | Panel API + Swagger | Management panel `:3001` | `/api/openapi.json`, `/api/docs` |
 | GitOps reconciliation | Orchestrator `:8500` | Signed webhooks, manifests |
 | Incident workflow | Orchestrator `:8500` + `ipilot incident` | Duty routing, escalation chain, postmortem drafts |
-| Scriptable operations | `ipilot` CLI | Same control plane as the UI |
+| Scriptable operations | `kran` CLI | Same control plane as the UI |
 | Metrics stack | `monitoring` profile | Prometheus `:9090`, Grafana `:3000` |
 | ChatOps integration | `discord` profile | Discord service `:3002` |
 
