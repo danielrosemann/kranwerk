@@ -68,14 +68,28 @@ export function evaluateFlag(flag: FlagDefinition, env: FlagEnvironment, subject
   const targetUsers = rule.target_user_ids ?? [];
   const targetOrgs = rule.target_org_ids ?? [];
   const targetProjects = rule.target_project_ids ?? [];
-  if (subject.userId && deny.includes(subject.userId)) return false;
+  // Variant flags must never return a boolean: targeted/rolled-in subjects
+  // get a variant string, everyone else the default variant.
+  const variants = (flag.variants ?? []).filter((v) => typeof v === 'string' && v.length > 0);
+  const onValue = (): boolean | string => {
+    if (flag.value_type !== 'variant') return true;
+    return variants.find((v) => v !== flag.default_value) ?? flag.default_value;
+  };
+  const offValue = (): boolean | string =>
+    flag.value_type === 'variant' ? flag.default_value : false;
+  if (subject.userId && deny.includes(subject.userId)) return offValue();
   if (
     (subject.userId && targetUsers.includes(subject.userId)) ||
     (subject.orgId && targetOrgs.includes(subject.orgId)) ||
     (subject.projectId && targetProjects.includes(subject.projectId))
-  ) return true;
-  if (!sid) return false;
-  return rolloutBucket(flag.key, sid) < rule.rollout_percentage;
+  ) return onValue();
+  if (!sid) return offValue();
+  const bucket = rolloutBucket(flag.key, sid);
+  if (bucket >= rule.rollout_percentage) return offValue();
+  if (flag.value_type === 'variant' && variants.length > 0) {
+    return variants[bucket % variants.length];
+  }
+  return onValue();
 }
 
 /** Env-var override escape hatch: FEATURE_FLAG_<KEY>=true|false|variant. */
