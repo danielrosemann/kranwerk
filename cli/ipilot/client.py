@@ -70,7 +70,12 @@ class ApiClient:
             resp = self.session.request(method, url, json=data, timeout=DEFAULT_TIMEOUT)
             resp.raise_for_status()
             if resp.content:
-                return resp.json()
+                try:
+                    return resp.json()
+                except ValueError as exc:
+                    raise APIError(
+                        f"Invalid JSON response from {path}: {resp.text[:200]!r}"
+                    ) from exc
             return {}
         except requests.HTTPError as exc:
             status = exc.response.status_code
