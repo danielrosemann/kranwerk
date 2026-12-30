@@ -139,3 +139,24 @@ describe('variant flag evaluation', () => {
     assert.equal(evaluateFlag(f, 'production', { userId: 'u9' }), a);
   });
 });
+
+describe('fail_mode fallback', () => {
+  it('open serves the default when no rule applies', () => {
+    const f = { ...flag('living_fleet'), default_value: true, fail_mode: 'open' as const };
+    assert.equal(evaluateFlag(f, 'production', { userId: 'u1' }), true);
+  });
+  it('closed serves off when no rule applies, even with default true', () => {
+    const f = { ...flag('living_fleet'), default_value: true, fail_mode: 'closed' as const };
+    assert.equal(evaluateFlag(f, 'production', { userId: 'u1' }), false);
+  });
+  it('disabled rule follows fail_mode too', () => {
+    const rule = {
+      environment: 'production', enabled: false, rollout_percentage: 100,
+      target_org_ids: [], target_project_ids: [], target_user_ids: ['u1'], deny_user_ids: [],
+    };
+    const open = withRule({ ...flag('living_fleet'), default_value: true, fail_mode: 'open' as const }, rule);
+    const closed = withRule({ ...flag('living_fleet'), default_value: true, fail_mode: 'closed' as const }, rule);
+    assert.equal(evaluateFlag(open, 'production', { userId: 'u1' }), true);
+    assert.equal(evaluateFlag(closed, 'production', { userId: 'u1' }), false);
+  });
+});
