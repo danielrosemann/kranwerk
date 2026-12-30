@@ -362,7 +362,13 @@ def emit(
             "last_error": None,
         }
         _attempt(sub, delivery, transport, now)
-        sub["deliveries"] = (sub["deliveries"] + [delivery])[-MAX_DELIVERIES_KEPT:]
+        kept = sub["deliveries"] + [delivery]
+        pending = [d for d in kept if d["status"] == "pending"]
+        finished = [d for d in kept if d["status"] != "pending"]
+        sub["deliveries"] = sorted(
+            pending + finished[-MAX_DELIVERIES_KEPT:],
+            key=lambda d: d["created_at"],
+        )
         summaries.append(
             {key: value for key, value in delivery.items() if key != "body"}
             | {"subscription_id": sub["id"]}
