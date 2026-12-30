@@ -174,3 +174,13 @@ class TestDelivery:
         assert event_webhooks.emit("x.y", "not-a-dict", _Recorder([]))[1]
         big = {"blob": "x" * (event_webhooks.MAX_PAYLOAD_BYTES + 1)}
         assert event_webhooks.emit("x.y", big, _Recorder([]))[1]
+
+
+class TestPublicViewNoBody:
+    def test_last_delivery_has_no_body(self, isolated_store):
+        view = _sub()
+        event_webhooks.emit("deploy.failed", {"secret_field": "x"}, _Recorder([200]), now=T0)
+        for v in (event_webhooks.get_subscription(view["id"]),
+                  event_webhooks.list_subscriptions()[0]):
+            assert "body" not in v["last_delivery"]
+            assert v["last_delivery"]["status"] == "delivered"

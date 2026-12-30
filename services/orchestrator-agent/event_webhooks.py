@@ -206,7 +206,11 @@ def public_view(sub: Dict[str, Any]) -> Dict[str, Any]:
         "consecutive_failures": sub["consecutive_failures"],
         "created_at": sub["created_at"],
         "pending_deliveries": sum(1 for d in deliveries if d["status"] == "pending"),
-        "last_delivery": deliveries[-1] if deliveries else None,
+        "last_delivery": (
+            {k: v for k, v in deliveries[-1].items() if k != "body"}
+            if deliveries
+            else None
+        ),
     }
 
 
