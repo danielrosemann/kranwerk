@@ -18,6 +18,7 @@ class FakeResponse:
         self._payload = payload
         self.content = content
         self._json_error = json_error
+        self.text = content.decode("utf-8", "replace") if isinstance(content, bytes) else str(content)
 
     def raise_for_status(self):
         if self.status_code >= 400:
@@ -98,6 +99,17 @@ class TestRequestSuccess:
         assert session_calls[1][1].endswith("/api/b")
         assert session_calls[2][2] == {"y": 2}
         assert session_calls[3][1].endswith("/api/d")
+
+    def test_invalid_json_on_200_raises_api_error(self, client, monkeypatch):
+        from cli.ipilot.core.exceptions import APIError
+
+        monkeypatch.setattr(
+            client.session,
+            "request",
+            lambda *a, **k: FakeResponse(content=b"<html>oops</html>", json_error=ValueError("no json")),
+        )
+        with pytest.raises(APIError, match="Invalid JSON"):
+            client._request("GET", "/health")
 
     def test_api_prefix_constant(self):
         assert API_PREFIX == "/api"
