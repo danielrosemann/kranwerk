@@ -184,3 +184,15 @@ class TestPublicViewNoBody:
                   event_webhooks.list_subscriptions()[0]):
             assert "body" not in v["last_delivery"]
             assert v["last_delivery"]["status"] == "delivered"
+
+
+class TestPendingRetention:
+    def test_pending_survives_retention(self, isolated_store, monkeypatch):
+        monkeypatch.setattr(event_webhooks, "MAX_DELIVERIES_KEPT", 3)
+        view = _sub()
+        # First delivery fails -> pending; then many delivered ones.
+        event_webhooks.emit("deploy.failed", {"n": 0}, _Recorder([500]), now=T0)
+        for i in range(1, 8):
+            event_webhooks.emit("deploy.failed", {"n": i}, _Recorder([200]), now=T0 + i)
+        deliveries = event_webhooks.list_deliveries(view["id"])
+        assert any(d["status"] == "pending" for d in deliveries)
