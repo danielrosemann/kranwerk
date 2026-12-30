@@ -60,7 +60,12 @@ export function evaluateFlag(flag: FlagDefinition, env: FlagEnvironment, subject
   if (flag.status === 'archived') return flag.default_value;
   if (flag.expires_at && new Date(flag.expires_at).getTime() <= Date.now()) return flag.default_value;
   const rule = flag.rules[env];
-  if (!rule || !rule.enabled) return flag.value_type === 'boolean' ? false : flag.default_value;
+  if (!rule || !rule.enabled) {
+    // fail_mode decides the fallback when no rule applies: 'open' serves the
+    // configured default, 'closed' serves the safe off value.
+    if (flag.fail_mode === 'open') return flag.default_value;
+    return flag.value_type === 'boolean' ? false : flag.default_value;
+  }
   const sid = subject.projectId || subject.orgId || subject.userId;
   // Rule rows may omit the target/deny arrays (DB NULL or a minimal
   // PATCH body); treat a missing list as "no restriction".
