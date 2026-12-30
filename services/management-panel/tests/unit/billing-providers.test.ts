@@ -70,3 +70,18 @@ describe('paypal checkout error handling', () => {
     globalThis.fetch = realFetch;
   });
 });
+
+describe('provider configuration fail-fast', () => {
+  it('unknown or incomplete provider config throws instead of silent manual', () => {
+    process.env.BILLING_PROVIDER = 'strpie';
+    assert.throws(() => getBillingProvider(), /unknown BILLING_PROVIDER/);
+    process.env.BILLING_PROVIDER = 'stripe';
+    delete process.env.STRIPE_SECRET_KEY;
+    assert.throws(() => getBillingProvider(), /STRIPE_SECRET_KEY/);
+    process.env.BILLING_PROVIDER = 'paypal';
+    delete process.env.PAYPAL_SECRET;
+    assert.throws(() => getBillingProvider(), /PAYPAL/);
+    process.env.BILLING_PROVIDER = 'manual';
+    assert.equal(getBillingProvider().name, 'manual');
+  });
+});
