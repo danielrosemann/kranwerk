@@ -97,9 +97,16 @@ class PayPalProvider implements BillingProvider {
 
 export function getBillingProvider(): BillingProvider {
   const choice = (process.env.BILLING_PROVIDER || 'manual').toLowerCase();
-  if (choice === 'stripe' && process.env.STRIPE_SECRET_KEY) return new StripeProvider(process.env.STRIPE_SECRET_KEY);
-  if (choice === 'paypal' && process.env.PAYPAL_CLIENT_ID && process.env.PAYPAL_SECRET) {
+  if (choice === 'manual') return new ManualProvider();
+  if (choice === 'stripe') {
+    if (!process.env.STRIPE_SECRET_KEY) throw new Error('BILLING_PROVIDER=stripe but STRIPE_SECRET_KEY is not set');
+    return new StripeProvider(process.env.STRIPE_SECRET_KEY);
+  }
+  if (choice === 'paypal') {
+    if (!process.env.PAYPAL_CLIENT_ID || !process.env.PAYPAL_SECRET) {
+      throw new Error('BILLING_PROVIDER=paypal but PAYPAL_CLIENT_ID/PAYPAL_SECRET are not set');
+    }
     return new PayPalProvider(process.env.PAYPAL_CLIENT_ID, process.env.PAYPAL_SECRET);
   }
-  return new ManualProvider();
+  throw new Error(`unknown BILLING_PROVIDER: ${choice}`);
 }
