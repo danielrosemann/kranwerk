@@ -97,3 +97,13 @@ class TestConfigValidate:
         monkeypatch.setenv("GITOPS_WEBHOOK_TOKEN", "gitops-token")  # noqa: S106
         monkeypatch.setenv("FEDERATION_API_TOKEN", "federation-token")  # noqa: S106
         assert cfg.validate() == []
+
+
+class TestWhitespaceSecrets:
+    def test_whitespace_only_rejected(self):
+        from config import validate_secrets
+
+        assert "DB_PASSWORD" in validate_secrets("development", "   ", "token")
+        assert "DISCORD_BOT_TOKEN" in validate_secrets("development", "pw", " \t ")
+        with pytest.raises(RuntimeError, match="DB_PASSWORD"):
+            validate_secrets("production", "   ", "token")

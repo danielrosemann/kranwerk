@@ -61,7 +61,10 @@ def validate_secrets(
         checks.append(("GITHUB_WEBHOOK_SECRET", github_webhook_secret))
 
     insecure = [
-        name for name, value in checks if not value or value in PLACEHOLDER_SECRETS
+        name
+        for name, value in checks
+        if not (value.strip() if isinstance(value, str) else value)
+        or (value.strip() if isinstance(value, str) else value) in PLACEHOLDER_SECRETS
     ]
     if insecure:
         message = (
