@@ -17,7 +17,8 @@ class ManualProvider implements BillingProvider {
 
 class StripeProvider implements BillingProvider {
   name = 'stripe';
-  constructor(private secretKey: string) {}
+  private secretKey: string;
+  constructor(secretKey: string) { this.secretKey = secretKey; }
   async createCheckout(amountCents: number, currency: string, description: string) {
     const res = await fetch('https://api.stripe.com/v1/checkout/sessions', {
       method: 'POST',
@@ -38,17 +39,36 @@ class StripeProvider implements BillingProvider {
   }
   async verifyWebhook(body: string, signature: string) {
     const secret = process.env.STRIPE_WEBHOOK_SECRET || '';
-    if (!secret) return false;
+    if (!secret || !signature) return false;
     const { createHmac, timingSafeEqual } = await import('node:crypto');
-    const parts = Object.fromEntries(signature.split(',').map((kv) => kv.split('=')));
-    const expected = createHmac('sha256', secret).update(`${parts.t}.${body}`).digest('hex');
-    try { return timingSafeEqual(Buffer.from(expected), Buffer.from(parts.v1 || '')); } catch { return false; }
+    // Stripe-Signature: t=<unix>,v1=<hex>[,v1=<hex>...] — during secret
+    // rotation several v1 values are present; any match counts.
+    let timestamp = NaN;
+    const candidates: string[] = [];
+    for (const part of signature.split(',')) {
+      const eq = part.indexOf('=');
+      if (eq < 0) continue;
+      const key = part.slice(0, eq).trim();
+      const value = part.slice(eq + 1).trim();
+      if (key === 't') timestamp = Number(value);
+      if (key === 'v1' && value) candidates.push(value);
+    }
+    if (!Number.isFinite(timestamp) || candidates.length === 0) return false;
+    // Replay window: reject events older/newer than 5 minutes (Stripe default).
+    if (Math.abs(Date.now() / 1000 - timestamp) > 300) return false;
+    const expected = Buffer.from(createHmac('sha256', secret).update(`${timestamp}.${body}`).digest('hex'));
+    return candidates.some((candidate) => {
+      const given = Buffer.from(candidate);
+      return given.length === expected.length && timingSafeEqual(expected, given);
+    });
   }
 }
 
 class PayPalProvider implements BillingProvider {
   name = 'paypal';
-  constructor(private clientId: string, private secret: string) {}
+  private clientId: string;
+  private secret: string;
+  constructor(clientId: string, secret: string) { this.clientId = clientId; this.secret = secret; }
   async createCheckout(amountCents: number, currency: string, description: string) {
     const auth = Buffer.from(`${this.clientId}:${this.secret}`).toString('base64');
     const tokenRes = await fetch('https://api-m.paypal.com/v1/oauth2/token', {
