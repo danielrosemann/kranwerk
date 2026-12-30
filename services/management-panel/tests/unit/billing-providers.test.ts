@@ -33,3 +33,40 @@ describe('stripe webhook verification', () => {
     assert.equal(await provider.verifyWebhook(body, ''), false);
   });
 });
+
+describe('paypal checkout error handling', () => {
+  const realFetch = globalThis.fetch;
+  const paypal = () => {
+    process.env.BILLING_PROVIDER = 'paypal';
+    process.env.PAYPAL_CLIENT_ID = 'id';
+    process.env.PAYPAL_SECRET = 'secret';
+    return getBillingProvider();
+  };
+  const json = (status: number, body: unknown) =>
+    new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
+
+  it('fails on OAuth error without creating an order', async () => {
+    let calls = 0;
+    globalThis.fetch = async () => { calls += 1; return json(401, { error: 'invalid_client' }); };
+    await assert.rejects(paypal().createCheckout(100, 'EUR', 'x'), /paypal auth failed/);
+    assert.equal(calls, 1);
+    globalThis.fetch = realFetch;
+  });
+  it('fails on order error and missing approval link', async () => {
+    globalThis.fetch = async (url: any) =>
+      String(url).includes('oauth2') ? json(200, { access_token: 'tok' }) : json(422, { message: 'bad amount' });
+    await assert.rejects(paypal().createCheckout(100, 'EUR', 'x'), /bad amount/);
+    globalThis.fetch = async (url: any) =>
+      String(url).includes('oauth2') ? json(200, { access_token: 'tok' }) : json(201, { links: [] });
+    await assert.rejects(paypal().createCheckout(100, 'EUR', 'x'), /paypal checkout failed/);
+    globalThis.fetch = realFetch;
+  });
+  it('returns the approval URL on success', async () => {
+    globalThis.fetch = async (url: any) =>
+      String(url).includes('oauth2')
+        ? json(200, { access_token: 'tok' })
+        : json(201, { links: [{ rel: 'approve', href: 'https://paypal.example/approve' }] });
+    assert.deepEqual(await paypal().createCheckout(100, 'EUR', 'x'), { url: 'https://paypal.example/approve' });
+    globalThis.fetch = realFetch;
+  });
+});

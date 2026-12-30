@@ -76,7 +76,8 @@ class PayPalProvider implements BillingProvider {
       headers: { Authorization: `Basic ${auth}`, 'Content-Type': 'application/x-www-form-urlencoded' },
       body: 'grant_type=client_credentials',
     });
-    const token: any = await tokenRes.json();
+    const token: any = await tokenRes.json().catch(() => null);
+    if (!tokenRes.ok || !token?.access_token) throw new Error('paypal auth failed');
     const res = await fetch('https://api-m.paypal.com/v2/checkout/orders', {
       method: 'POST',
       headers: { Authorization: `Bearer ${token.access_token}`, 'Content-Type': 'application/json' },
@@ -85,9 +86,10 @@ class PayPalProvider implements BillingProvider {
         purchase_units: [{ amount: { currency_code: currency.toUpperCase(), value: (amountCents / 100).toFixed(2) }, description }],
       }),
     });
-    const data: any = await res.json();
-    const approve = data.links?.find((l: any) => l.rel === 'approve');
-    if (!approve) throw new Error('paypal checkout failed');
+    const data: any = await res.json().catch(() => null);
+    if (!res.ok) throw new Error(data?.message || 'paypal checkout failed');
+    const approve = data?.links?.find((l: any) => l.rel === 'approve');
+    if (!approve?.href) throw new Error('paypal checkout failed');
     return { url: approve.href };
   }
   async verifyWebhook() { return false; }
