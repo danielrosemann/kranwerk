@@ -27,8 +27,12 @@ DEFAULT_CONFIG: Dict[str, Any] = {  # nosec B105
 
 
 def ensure_config_dir():
-    """Create the config directory if it doesn't exist."""
-    os.makedirs(CONFIG_DIR, exist_ok=True)
+    """Create the config directory private (0700): it holds tokens."""
+    os.makedirs(CONFIG_DIR, mode=0o700, exist_ok=True)
+    try:
+        os.chmod(CONFIG_DIR, 0o700)
+    except OSError:
+        pass  # e.g. Windows: ACLs, not POSIX modes
 
 
 def load_config(profile: Optional[str] = None) -> Dict[str, Any]:
@@ -85,7 +89,12 @@ def save_config(config: Dict[str, Any]):
     profile = config.pop("profile", None)
     path = _profile_path(profile)
     try:
-        with open(path, "w") as f:
+        fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+        try:
+            os.fchmod(fd, 0o600)
+        except (AttributeError, OSError):
+            pass
+        with os.fdopen(fd, "w") as f:
             json.dump(config, f, indent=2)
     except IOError as exc:
         logger.error("Failed to save config to %s: %s", path, exc)
@@ -187,7 +196,7 @@ def _profile_path(profile: Optional[str]) -> str:
                 "'.', '_' or '-', starting with a letter or digit."
             )
         return os.path.join(CONFIG_DIR, f"config-{profile}.json")
-    return CONFIG_FILE
+    return os.path.join(CONFIG_DIR, "config.json")
 
 
 __all__ = [

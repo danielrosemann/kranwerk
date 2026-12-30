@@ -144,3 +144,14 @@ class TestGetSetUnset:
 
                 unset_key("nonexistent")
                 assert saved["token"] == "tok"
+
+
+class TestConfigPermissions:
+    def test_dir_and_file_are_private(self, tmp_path, monkeypatch):
+        import stat
+        from cli.ipilot import config as cfg
+        monkeypatch.setattr(cfg, "CONFIG_DIR", str(tmp_path / ".ipilot"))
+        cfg.save_config({"api_url": "http://localhost:3001", "token": "secret"})
+        assert stat.S_IMODE(os.stat(cfg.CONFIG_DIR).st_mode) == 0o700
+        path = os.path.join(cfg.CONFIG_DIR, "config.json")
+        assert stat.S_IMODE(os.stat(path).st_mode) == 0o600
