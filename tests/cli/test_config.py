@@ -155,3 +155,15 @@ class TestConfigPermissions:
         assert stat.S_IMODE(os.stat(cfg.CONFIG_DIR).st_mode) == 0o700
         path = os.path.join(cfg.CONFIG_DIR, "config.json")
         assert stat.S_IMODE(os.stat(path).st_mode) == 0o600
+
+
+class TestSaveConfigNoMutation:
+    def test_caller_dict_unchanged(self, tmp_path, monkeypatch):
+        from cli.ipilot import config as cfg
+        monkeypatch.setattr(cfg, "CONFIG_DIR", str(tmp_path / ".ipilot"))
+        original = {"api_url": "http://localhost:3001", "profile": None}
+        cfg.save_config(original)
+        assert original == {"api_url": "http://localhost:3001", "profile": None}
+        named = {"api_url": "http://localhost:3001", "profile": "prod"}
+        cfg.save_config(named)
+        assert named["profile"] == "prod"

@@ -86,8 +86,9 @@ def save_config(config: Dict[str, Any]):
         config: The configuration dictionary to persist.
     """
     ensure_config_dir()
-    profile = config.pop("profile", None)
+    profile = config.get("profile")
     path = _profile_path(profile)
+    config = {k: v for k, v in config.items() if k != "profile"}
     try:
         fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
         try:
@@ -98,8 +99,6 @@ def save_config(config: Dict[str, Any]):
             json.dump(config, f, indent=2)
     except IOError as exc:
         logger.error("Failed to save config to %s: %s", path, exc)
-    if profile:
-        config["profile"] = profile
 
 
 def get(key: str, profile: Optional[str] = None) -> Any:
