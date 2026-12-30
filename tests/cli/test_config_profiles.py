@@ -113,7 +113,7 @@ class TestSaveConfigProfiles:
         from cli.ipilot.config import save_config
 
         with patch(
-            "cli.ipilot.config.open", side_effect=OSError("denied")
+            "cli.ipilot.config.os.open", side_effect=OSError("denied")
         ), caplog.at_level(logging.ERROR):
             save_config({"api_url": "https://x"})
         assert "Failed to save config" in caplog.text
