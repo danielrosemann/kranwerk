@@ -110,3 +110,32 @@ describe('feature-flag validation', () => {
     assert.equal(envOverride('living_fleet'), null);
   });
 });
+
+describe('variant flag evaluation', () => {
+  const variantFlag = (rule: Record<string, unknown>): FlagDefinition => ({
+    ...flag('checkout_variant'),
+    value_type: 'variant',
+    default_value: 'control',
+    variants: ['control', 'treatment'],
+    rules: { production: rule as any },
+  });
+  const base = {
+    environment: 'production', enabled: true, rollout_percentage: 0,
+    target_org_ids: [], target_project_ids: [], target_user_ids: [], deny_user_ids: [],
+  };
+  it('targeted subject gets a variant string, never boolean', () => {
+    const f = variantFlag({ ...base, target_user_ids: ['u1'] });
+    assert.equal(evaluateFlag(f, 'production', { userId: 'u1' }), 'treatment');
+  });
+  it('deny-list and no-subject fall back to the default variant', () => {
+    const f = variantFlag({ ...base, rollout_percentage: 100, deny_user_ids: ['u1'] });
+    assert.equal(evaluateFlag(f, 'production', { userId: 'u1' }), 'control');
+    assert.equal(evaluateFlag(f, 'production', {}), 'control');
+  });
+  it('full rollout returns a valid variant deterministically', () => {
+    const f = variantFlag({ ...base, rollout_percentage: 100 });
+    const a = evaluateFlag(f, 'production', { userId: 'u9' });
+    assert.ok(a === 'control' || a === 'treatment');
+    assert.equal(evaluateFlag(f, 'production', { userId: 'u9' }), a);
+  });
+});
