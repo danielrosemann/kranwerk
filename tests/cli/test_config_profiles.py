@@ -216,3 +216,43 @@ class TestProfilePath:
         monkeypatch.setattr(cfg, "CONFIG_DIR", str(target))
         cfg.ensure_config_dir()
         assert target.is_dir()
+
+class TestProfileNameTraversal:
+    @pytest.mark.parametrize(
+        "bad",
+        ["../evil", "../../evil", "a/b", "a\\b", "..", ".hidden", "-x", "a b", "a..b"],
+    )
+    def test_traversal_names_rejected(self, config_dir, bad):
+        import cli.ipilot.config as cfg
+
+        with pytest.raises(ValueError, match="Invalid profile name"):
+            cfg._profile_path(bad)
+
+    @pytest.mark.parametrize("good", ["prod", "qa-1", "eu_west", "v1.2", "9lives"])
+    def test_plain_names_still_work(self, config_dir, good):
+        import cli.ipilot.config as cfg
+
+        assert cfg._profile_path(good).endswith(f"config-{good}.json")
+
+    def test_save_cannot_write_outside_config_dir(self, config_dir, tmp_path):
+        from cli.ipilot.config import save_config
+
+        with pytest.raises(ValueError):
+            save_config({"token": "t", "profile": "../evil"})
+        assert not (tmp_path / "evil.json").exists()
+        assert not list(tmp_path.rglob("evil*"))
+
+    def test_delete_cannot_remove_outside_file(self, config_dir, tmp_path):
+        from cli.ipilot.config import delete_profile
+
+        outside = tmp_path / "config-keep.json"
+        outside.write_text("{}")
+        with pytest.raises(ValueError):
+            delete_profile("../config-keep")
+        assert outside.exists()
+
+    def test_load_rejects_traversal_profile(self, config_dir):
+        from cli.ipilot.config import load_config
+
+        with pytest.raises(ValueError):
+            load_config(profile="../../etc/passwd")

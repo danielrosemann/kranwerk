@@ -3,6 +3,7 @@
 import json
 import logging
 import os
+import re
 from typing import Any, Dict, Optional
 
 logger = logging.getLogger(__name__)
@@ -161,6 +162,12 @@ def delete_profile(profile: str):
         logger.error("Failed to delete profile %s: %s", profile, exc)
 
 
+# A profile name becomes part of a file name, so it must never contain a
+# path separator or a parent-directory segment: ``--profile ../../x`` would
+# otherwise read, write (tokens included) or delete files outside CONFIG_DIR.
+_PROFILE_NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*$")
+
+
 def _profile_path(profile: Optional[str]) -> str:
     """Build the filesystem path for a profile's config file.
 
@@ -169,8 +176,16 @@ def _profile_path(profile: Optional[str]) -> str:
 
     Returns:
         The absolute file path.
+
+    Raises:
+        ValueError: If the profile name could escape the config directory.
     """
     if profile:
+        if not _PROFILE_NAME.match(profile) or ".." in profile:
+            raise ValueError(
+                f"Invalid profile name {profile!r}: use letters, digits, "
+                "'.', '_' or '-', starting with a letter or digit."
+            )
         return os.path.join(CONFIG_DIR, f"config-{profile}.json")
     return CONFIG_FILE
 
