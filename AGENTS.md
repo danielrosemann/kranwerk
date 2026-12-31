@@ -66,3 +66,13 @@ statt anzunehmen, dass die Tests einer Komponente den gesamten Ablauf abdecken.
 - jede Session endet mit einem Merge oder einer expliziten Entscheidung,
   nicht mit einer Liste
 - "find open todos" nur, wenn die vorherige Liste leer ist
+
+## CI and clone freshness (complaints #615, #616, #618)
+
+- Before trusting local test results, compare the local HEAD with
+  `origin/main` (`git fetch` + `git rev-parse`). A stale clone tests a
+  different world than CI; say so instead of reporting green.
+- Never claim CI is green from a badge or from local runs. If check runs
+  are not visible (403), state "CI not visible" before merging.
+- When CI and local `tsc` disagree, log both tool versions and the exact
+  file/line each side reports before changing code; do not guess-fix.
