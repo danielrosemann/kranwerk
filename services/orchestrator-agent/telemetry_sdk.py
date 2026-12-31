@@ -81,7 +81,7 @@ class Telemetry:
         req = urllib.request.Request(
             self.endpoint, data=body, headers={"Content-Type": "application/json"}
         )
-        with urllib.request.urlopen(req, timeout=10)  # nosec B310 - scheme validated above as resp:
+        with urllib.request.urlopen(req, timeout=10) as resp:  # nosec B310 - scheme validated above
             sent = len(self.queue)
             self.queue = []
             return sent if resp.status < 300 else 0
