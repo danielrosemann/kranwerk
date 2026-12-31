@@ -75,11 +75,13 @@ class Telemetry:
     def flush(self):
         if not self.opt_in or not self.endpoint or not self.queue:
             return 0
+        if not self.endpoint.startswith(("https://", "http://127.0.0.1", "http://localhost")):
+            return 0
         body = json.dumps({"events": self.queue}).encode()
         req = urllib.request.Request(
             self.endpoint, data=body, headers={"Content-Type": "application/json"}
         )
-        with urllib.request.urlopen(req, timeout=10) as resp:
+        with urllib.request.urlopen(req, timeout=10) as resp:  # nosec B310 - scheme validated above
             sent = len(self.queue)
             self.queue = []
             return sent if resp.status < 300 else 0
