@@ -9,7 +9,7 @@ cryptography==51.0.1
 pillow==13.0.0
 typing-extensions==4.16.0
 requests==2.34.2
-croniter==7.0.0
+croniter==8.0.1
 aiofiles==25.1.0
 alembic==1.20.1
 hvac==2.4.0
