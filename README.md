@@ -540,3 +540,8 @@ See [docs/PERFORMANCE.md](docs/PERFORMANCE.md) for the living performance log (o
 
 ---
 
+
+---
+
+Built by Daniel Rosemann near Frankfurt. Issues and PRs welcome.
+Voluntary support only, no SLAs. — Daniel
